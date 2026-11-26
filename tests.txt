@@ -967,7 +967,7 @@ stderr:
 Код возврата: 0
 
 Тест 7. fill: запись в файл small.txt
-Команда: python mathtool.py fill -c 20 --min -10 --max 10 --seed 1 -o small.txt
+Команда: python mathtool.py fill -c 1000 --min -10 --max 10 --seed 1 -o small.txt
 stdin: не используется
 stdout:
 Записано элементов: 20 в файл small.txt

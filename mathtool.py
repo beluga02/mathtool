@@ -7,7 +7,6 @@ import cli
 from calc import arrays, equation, integration, series, sorting, stats
 from calc.arrays import (MAX_SEARCH, check_bounds, check_count, check_values,
                          fill, is_ascending, binary_search)
-from calc.sorting import METHODS
 
 NOT_EXISTS = "НЕ СУЩЕСТВУЕТ"
 
@@ -240,8 +239,13 @@ def handle_sort(args):
     values = read_array(args.input)
     method = sorting.METHODS[args.method]
     descending = args.order == "desc"
+    t = time.perf_counter()
+     
 
     method(values, descending)
+
+    t1 = time.perf_counter() - t
+    print(t1)
 
     output_array(values, args.output)
     print("Массив успешно отсортирован.")
