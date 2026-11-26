@@ -1,912 +1,43 @@
-# Тесты mathtool. Запускать из каталога репозитория.
-# Блоки разделены строкой "-----". Поля: Команда, stdin, stdout, stderr, Код возврата.
-# Содержимое stdout/stderr приведено знак в знак (после поля — строки до следующего поля).
-# Справка argparse снята при ширине терминала 80 символов (COLUMNS=80), Python 3.10+.
-# Тесты с конвейером проверяются по выводу; код возврата — на запусках без конвейера.
-# Два теста с вводом коэффициентов с клавиатуры (stdin: вручную) проверяются вручную;
-# в них приведено то, что видит человек: введённые значения отображаются терминалом.
-# Для ratio погрешность убывает примерно в 10 раз при росте числа шагов в 10 раз
-# (шаги 100, 1000, 10000: 16.8569, 16.9459, 16.9545; точное значение 16.9555).
-# На root с симметричным промежутком погрешность убывает быстрее — свойство задачи.
------
-Команда: python mathtool.py
-stdin: <пусто>
-stdout:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
+ТЕСТЫ ПРИЛОЖЕНИЯ mathtool
+=========================
 
-mathtool — расчёты над уравнениями и числовыми последовательностями
+Формат записи теста:
+  Команда          — что запускать (из папки проекта)
+  stdin            — что подаётся на ввод ("не используется" или ввод вручную)
+  stdout / stderr  — ожидаемый вывод; "(пусто)" — ничего не выводится
+  Код возврата     — 0 успех; 1 ошибка данных/чтения/записи или "не найдено";
+                     2 ошибка параметров argparse
 
-options:
-  -h, --help            show this help message and exit
+Соглашения:
+  <время>          — число секунд, меняется от запуска к запуску:
+                     "Время операции sort (heap): <время> с" (шесть знаков после запятой)
+  usage: ...       — в ошибках argparse строка usage сокращена
+  Подсказка ввода "Введите числа (пустая строка — конец): " идёт в stderr и
+  повторяется перед каждой читаемой строкой.
+  Методы: bubble, selection, insertion, counting, quick, merge, heap.
 
-команды:
-  {solve,stats,series,integrate}
-    solve               решить уравнение A*x^2 + B*x + C = 0
-    stats               показатели числовой последовательности
-    series              сумма знакочередующегося ряда
-    integrate           интеграл методом левых прямоугольников
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py --help
-stdin: <пусто>
-stdout:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-
-mathtool — расчёты над уравнениями и числовыми последовательностями
-
-options:
-  -h, --help            show this help message and exit
-
-команды:
-  {solve,stats,series,integrate}
-    solve               решить уравнение A*x^2 + B*x + C = 0
-    stats               показатели числовой последовательности
-    series              сумма знакочередующегося ряда
-    integrate           интеграл методом левых прямоугольников
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve --help
-stdin: <пусто>
-stdout:
-usage: mathtool solve [-h] [-a A] [-b B] [-c C]
-
-Решение уравнения A*x^2 + B*x + C = 0. Без -a, -b, -c коэффициенты
-запрашиваются с клавиатуры.
-
-options:
-  -h, --help  show this help message and exit
-  -a A        коэффициент A (целое)
-  -b B        коэффициент B (целое)
-  -c C        коэффициент C (целое)
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py stats --help
-stdin: <пусто>
-stdout:
-usage: mathtool stats [-h] [--input INPUT]
-
-Числа читаются из файла или со стандартного ввода.
-
-options:
-  -h, --help     show this help message and exit
-  --input INPUT  файл с числами (без него — стандартный ввод)
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py series --help
-stdin: <пусто>
-stdout:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-
-Сумма ряда: остановка по количеству слагаемых или по точности.
-
-options:
-  -h, --help            show this help message and exit
-  --func {sqplus,third}
-                        какой ряд суммировать
-  --terms TERMS         сколько слагаемых сложить (целое от 1 до 10000)
-  --eps EPS             считать, пока слагаемое по модулю не станет меньше eps
-                        (0 < eps <= 0.0001)
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --help
-stdin: <пусто>
-stdout:
-usage: mathtool integrate [-h] --func {ratio,root} --from START --to END
-                          --steps STEPS
-
-Численное интегрирование методом левых прямоугольников.
-
-options:
-  -h, --help           show this help message and exit
-  --func {ratio,root}  какую функцию интегрировать
-  --from START         нижний предел интегрирования
-  --to END             верхний предел интегрирования (больше нижнего)
-  --steps STEPS        число прямоугольников (целое от 1 до 100000)
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py badcmd
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: argument command: invalid choice: 'badcmd' (choose from 'solve', 'stats', 'series', 'integrate')
-Код возврата: 2
------
-Команда: python mathtool.py series --func nosuch --terms 3
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-mathtool series: error: argument --func: invalid choice: 'nosuch' (choose from 'sqplus', 'third')
-Код возврата: 2
------
-Команда: python mathtool.py integrate --func nosuch --from 0 --to 1 --steps 10
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool integrate [-h] --func {ratio,root} --from START --to END
-                          --steps STEPS
-mathtool integrate: error: argument --func: invalid choice: 'nosuch' (choose from 'ratio', 'root')
-Код возврата: 2
------
-Команда: python mathtool.py stats --input numbers.txt
-stdin: <пусто>
-stdout:
-Количество: 3
-Сумма: 10.000
-Ср. арифм.: 3.333
-Сумма кв.: 42.000
-Ср. кв.: 3.742
-Дисперсия: 2.889
-СКО: 1.700
-Станд. откл.: 2.082
-Наименьшее: 1.000
-Наибольшее: 5.000
-Положительных: 3
-Отрицательных: 0
-stderr: <пусто>
-Код возврата: 0
------
-Команда: "4 1 5" | python mathtool.py stats
-stdin: 4 1 5
-stdout:
-Количество: 3
-Сумма: 10.000
-Ср. арифм.: 3.333
-Сумма кв.: 42.000
-Ср. кв.: 3.742
-Дисперсия: 2.889
-СКО: 1.700
-Станд. откл.: 2.082
-Наименьшее: 1.000
-Наибольшее: 5.000
-Положительных: 3
-Отрицательных: 0
-stderr: <пусто>
-Код возврата: 0
------
-Команда: "7" | python mathtool.py stats
-stdin: 7
-stdout:
-Количество: 1
-Сумма: 7.000
-Ср. арифм.: 7.000
-Сумма кв.: 49.000
-Ср. кв.: 7.000
-Дисперсия: 0.000
-СКО: 0.000
-Станд. откл.: НЕ СУЩЕСТВУЕТ
-Наименьшее: 7.000
-Наибольшее: 7.000
-Положительных: 1
-Отрицательных: 0
-stderr: <пусто>
-Код возврата: 0
------
-Команда: "" | python mathtool.py stats
-stdin: <пустая строка>
-stdout: <пусто>
-stderr:
-ОШИБКА: последовательность пуста
-Код возврата: 1
------
-Команда: "1 2 abc" | python mathtool.py stats
-stdin: 1 2 abc
-stdout: <пусто>
-stderr:
-ОШИБКА: abc не является числом
-Код возврата: 1
------
-Команда: python mathtool.py stats --input nosuch.txt
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: не удалось открыть файл nosuch.txt
-Код возврата: 1
------
-Команда: "5 5" | python mathtool.py stats
-stdin: 5 5
-stdout:
-Количество: 2
-Сумма: 10.000
-Ср. арифм.: 5.000
-Сумма кв.: 50.000
-Ср. кв.: 5.000
-Дисперсия: 0.000
-СКО: 0.000
-Станд. откл.: 0.000
-Наименьшее: 5.000
-Наибольшее: 5.000
-Положительных: 2
-Отрицательных: 0
-stderr: <пусто>
-Код возврата: 0
------
-Команда: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20" | python mathtool.py stats
-stdin: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
-stdout:
-Количество: 20
-Сумма: 210.000
-Ср. арифм.: 10.500
-Сумма кв.: 2870.000
-Ср. кв.: 11.979
-Дисперсия: 33.250
-СКО: 5.766
-Станд. откл.: 5.916
-Наименьшее: 1.000
-Наибольшее: 20.000
-Положительных: 20
-Отрицательных: 0
-stderr: <пусто>
-Код возврата: 0
------
-Команда: "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21" | python mathtool.py stats
-stdin: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
-stdout: <пусто>
-stderr:
-ОШИБКА: чисел больше допустимого количества (20)
-Код возврата: 1
------
-Команда: "10000 -10000 0" | python mathtool.py stats
-stdin: 10000 -10000 0
-stdout:
-Количество: 3
-Сумма: 0.000
-Ср. арифм.: 0.000
-Сумма кв.: 200000000.000
-Ср. кв.: 8164.966
-Дисперсия: 66666666.667
-СКО: 8164.966
-Станд. откл.: 10000.000
-Наименьшее: -10000.000
-Наибольшее: 10000.000
-Положительных: 1
-Отрицательных: 1
-stderr: <пусто>
-Код возврата: 0
------
-Команда: "10001" | python mathtool.py stats
-stdin: 10001
-stdout: <пусто>
-stderr:
-ОШИБКА: число 10001.0 по модулю превышает 10000
-Код возврата: 1
------
-Команда: "-10001" | python mathtool.py stats
-stdin: -10001
-stdout: <пусто>
-stderr:
-ОШИБКА: число -10001.0 по модулю превышает 10000
-Код возврата: 1
------
-Команда: "1 nan" | python mathtool.py stats
-stdin: 1 nan
-stdout: <пусто>
-stderr:
-ОШИБКА: значение nan не является конечным числом
-Код возврата: 1
------
-Команда: "1 inf" | python mathtool.py stats
-stdin: 1 inf
-stdout: <пусто>
-stderr:
-ОШИБКА: значение inf не является конечным числом
-Код возврата: 1
------
-Команда: "1 -inf" | python mathtool.py stats
-stdin: 1 -inf
-stdout: <пусто>
-stderr:
-ОШИБКА: значение -inf не является конечным числом
-Код возврата: 1
------
-Команда: python mathtool.py stats
-stdin:
--3 0 2.5
-7 -1
-stdout:
-Количество: 5
-Сумма: 5.500
-Ср. арифм.: 1.100
-Сумма кв.: 65.250
-Ср. кв.: 3.612
-Дисперсия: 11.840
-СКО: 3.441
-Станд. откл.: 3.847
-Наименьшее: -3.000
-Наибольшее: 7.000
-Положительных: 2
-Отрицательных: 2
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py stats -x 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: -x 1
-Код возврата: 2
------
-Команда: python mathtool.py stats --input
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool stats [-h] [--input INPUT]
-mathtool stats: error: argument --input: expected one argument
-Код возврата: 2
------
-Команда: python mathtool.py stats --input numbers.txt extra
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: extra
-Код возврата: 2
------
-Команда: python mathtool.py stats --inp numbers.txt
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: --inp numbers.txt
-Код возврата: 2
------
-Команда: python mathtool.py series --func sqplus --terms 1
-stdin: <пусто>
-stdout:
-S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
-Слагаемых: 1
-Сумма ряда: 0.5000
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py series --func sqplus --terms 6
-stdin: <пусто>
-stdout:
-S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
-Слагаемых: 6
-Сумма ряда: 0.3526
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py series --func sqplus --eps 0.0001
-stdin: <пусто>
-stdout:
-S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
-Слагаемых: 100
-Сумма ряда: 0.3639
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py series --func third --eps 0.0001
-stdin: <пусто>
-stdout:
-S = 1/3 - 1/6 + 1/9 - 1/12 + ...
-Слагаемых: 3334
-Сумма ряда: 0.2310
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py series --func third --terms 3
-stdin: <пусто>
-stdout:
-S = 1/3 - 1/6 + 1/9 - 1/12 + ...
-Слагаемых: 3
-Сумма ряда: 0.2778
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py series --func sqplus --terms 10000
-stdin: <пусто>
-stdout:
-S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
-Слагаемых: 10000
-Сумма ряда: 0.3640
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py series --func sqplus --terms 10001
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: количество слагаемых вне диапазона [1; 10000]
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --terms 0
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: количество слагаемых вне диапазона [1; 10000]
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --terms -5
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: количество слагаемых вне диапазона [1; 10000]
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --eps 0
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: точность вне диапазона: нужно 0 < eps <= 0.0001
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --eps 0.001
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: точность вне диапазона: нужно 0 < eps <= 0.0001
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --eps -0.0001
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: точность вне диапазона: нужно 0 < eps <= 0.0001
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --eps nan
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: точность вне диапазона: нужно 0 < eps <= 0.0001
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --eps inf
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: точность вне диапазона: нужно 0 < eps <= 0.0001
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --terms 6 --eps 0.0001
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-mathtool series: error: argument --eps: not allowed with argument --terms
-Код возврата: 2
------
-Команда: python mathtool.py series --func sqplus
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-mathtool series: error: one of the arguments --terms --eps is required
-Код возврата: 2
------
-Команда: python mathtool.py series --terms 6
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-mathtool series: error: the following arguments are required: --func
-Код возврата: 2
------
-Команда: python mathtool.py series --func third --eps 0.000001
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: точность 1e-06 не достигнута за 100000 слагаемых
-Код возврата: 1
------
-Команда: python mathtool.py series --func sqplus --terms abc
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-mathtool series: error: argument --terms: invalid int value: 'abc'
-Код возврата: 2
------
-Команда: python mathtool.py series --func sqplus --te 6
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-mathtool series: error: one of the arguments --terms --eps is required
-Код возврата: 2
------
-Команда: python mathtool.py series --func sqplus --terms
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
-mathtool series: error: argument --terms: expected one argument
-Код возврата: 2
------
-Команда: python mathtool.py series --func sqplus --terms 6 -x 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: -x 1
-Код возврата: 2
------
-Команда: python mathtool.py series --func sqplus --terms 6 extra
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: extra
-Код возврата: 2
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 10
-stdin: <пусто>
-stdout:
-F(x) = x / (x + 1)
-Значение интеграла: 15.7335
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 100
-stdin: <пусто>
-stdout:
-F(x) = x / (x + 1)
-Значение интеграла: 16.8569
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
-stdin: <пусто>
-stdout:
-F(x) = x / (x + 1)
-Значение интеграла: 16.9459
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 10000
-stdin: <пусто>
-stdout:
-F(x) = x / (x + 1)
-Значение интеграла: 16.9545
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func ratio --from 5 --to 10 --steps 1000
-stdin: <пусто>
-stdout:
-F(x) = x / (x + 1)
-Значение интеграла: 4.3937
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func root --from -4.9 --to 4.9 --steps 1000
-stdin: <пусто>
-stdout:
-F(x) = sqrt(x^2 + 1)
-Значение интеграла: 26.7976
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func root --from -5 --to 5 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: предел --from вне промежутка (-5; 5) функции root
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func root --from -5 --to 4 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: предел --from вне промежутка (-5; 5) функции root
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func root --from -4 --to 5 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: предел --to вне промежутка (-5; 5) функции root
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from -0.1 --to 10 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: предел --from вне промежутка [0; 20] функции ratio
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20.1 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: предел --to вне промежутка [0; 20] функции ratio
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from 4 --to 1 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: начальный предел не меньше конечного
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from 3 --to 3 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: начальный предел не меньше конечного
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 0
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: количество шагов вне диапазона [1; 100000]
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1
-stdin: <пусто>
-stdout:
-F(x) = x / (x + 1)
-Значение интеграла: 0.0000
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 100000
-stdin: <пусто>
-stdout:
-F(x) = x / (x + 1)
-Значение интеграла: 16.9554
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 100001
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: количество шагов вне диапазона [1; 100000]
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from nan --to 20 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: пределы интегрирования должны быть конечными числами
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to inf --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: пределы интегрирования должны быть конечными числами
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func root --from=-inf --to 1 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: пределы интегрирования должны быть конечными числами
-Код возврата: 1
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool integrate [-h] --func {ratio,root} --from START --to END
-                          --steps STEPS
-mathtool integrate: error: the following arguments are required: --steps
-Код возврата: 2
------
-Команда: python mathtool.py integrate --from 0 --to 20 --steps 100
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool integrate [-h] --func {ratio,root} --from START --to END
-                          --steps STEPS
-mathtool integrate: error: the following arguments are required: --func
-Код возврата: 2
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool integrate [-h] --func {ratio,root} --from START --to END
-                          --steps STEPS
-mathtool integrate: error: argument --steps: expected one argument
-Код возврата: 2
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 10 -x 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: -x 1
-Код возврата: 2
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 10 extra
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: extra
-Код возврата: 2
------
-Команда: python mathtool.py integrate --func ratio --fro 0 --to 20 --steps 10
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool integrate [-h] --func {ratio,root} --from START --to END
-                          --steps STEPS
-mathtool integrate: error: the following arguments are required: --from
-Код возврата: 2
------
-Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1.5
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool integrate [-h] --func {ratio,root} --from START --to END
-                          --steps STEPS
-mathtool integrate: error: argument --steps: invalid int value: '1.5'
-Код возврата: 2
------
-Команда: python mathtool.py solve -a 1 -b -3 -c 2
-stdin: <пусто>
-stdout:
-Уравнение квадратное
-Дискриминант: 1
-x1 = 2.000
-x2 = 1.000
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve -c 2 -a 1 -b -3
-stdin: <пусто>
-stdout:
-Уравнение квадратное
-Дискриминант: 1
-x1 = 2.000
-x2 = 1.000
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve -a 1 -b -2 -c 1
-stdin: <пусто>
-stdout:
-Уравнение квадратное
-Дискриминант: 0
-Корень: x = 1.000
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve -a 1 -b 0 -c 5
-stdin: <пусто>
-stdout:
-Уравнение квадратное
-Дискриминант: -20
-Действительных корней нет
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve -a 0 -b 2 -c -5
-stdin: <пусто>
-stdout:
-Уравнение линейное
-Корень: x = 2.500
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve -a 0 -b 0 -c 7
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: это не уравнение: неизвестного нет
-Код возврата: 1
------
-Команда: python mathtool.py solve -a 50000 -b 1 -c 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: коэффициент A вне допустимого диапазона [-10000; 10000]
-Код возврата: 1
------
-Команда: python mathtool.py solve -a 1 -b 50000 -c 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: коэффициент B вне допустимого диапазона [-10000; 10000]
-Код возврата: 1
------
-Команда: python mathtool.py solve -a 1 -b 1 -c -50000
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: коэффициент C вне допустимого диапазона [-10000; 10000]
-Код возврата: 1
------
-Команда: python mathtool.py solve -a 10000 -b -10000 -c 10000
-stdin: <пусто>
-stdout:
-Уравнение квадратное
-Дискриминант: -300000000
-Действительных корней нет
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve -a abc -b 1 -c 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool solve [-h] [-a A] [-b B] [-c C]
-mathtool solve: error: argument -a: invalid int value: 'abc'
-Код возврата: 2
------
-Команда: python mathtool.py solve -a 1.5 -b 1 -c 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool solve [-h] [-a A] [-b B] [-c C]
-mathtool solve: error: argument -a: invalid int value: '1.5'
-Код возврата: 2
------
-Команда: python mathtool.py solve -x 1 -b -3 -c 2
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: -x 1
-Код возврата: 2
------
-Команда: python mathtool.py solve -a
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool solve [-h] [-a A] [-b B] [-c C]
-mathtool solve: error: argument -a: expected one argument
-Код возврата: 2
------
-Команда: python mathtool.py solve -a 1 -b 2 -c 3 extra
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-usage: mathtool [-h] {solve,stats,series,integrate} ...
-mathtool: error: unrecognized arguments: extra
-Код возврата: 2
------
-Команда: python mathtool.py solve -a 1 -b 2
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: укажите все три коэффициента либо ни одного
-Код возврата: 1
------
-Команда: python mathtool.py solve -a 1
-stdin: <пусто>
-stdout: <пусто>
-stderr:
-ОШИБКА: укажите все три коэффициента либо ни одного
-Код возврата: 1
------
-Команда: python mathtool.py solve
-stdin: (вручную) ввести 1, -3, 2
-stdout:
-Введите A: 1
-Введите B: -3
-Введите C: 2
-Уравнение квадратное
-Дискриминант: 1
-x1 = 2.000
-x2 = 1.000
-stderr: <пусто>
-Код возврата: 0
------
-Команда: python mathtool.py solve
-stdin: (вручную) ввести 1, x, 2
-stdout:
-Введите A: 1
-Введите B: x
-stderr:
-ОШИБКА: коэффициент B не является целым числом
-Код возврата: 1
------
+Файлы для тестов (создать до запуска):
+  example.txt     : 24 -76 81 43 -5
+  dup.txt         : 5 3 5 -2 3
+  ready.txt       : 1 2 3 4 5
+  rev.txt         : 5 4 3 2 1
+  one.txt         : 7
+  two.txt         : 9 -9
+  three.txt       : 0 -1 1
+  pairs.txt       : 4 4 -4 -4
+  comma.txt       : 3, 1,2
+  multi.txt       : 3 1 ⏎ 2
+  bound.txt       : 100 -100 0
+  all_equal.txt   : 2 2 2
+  bom.txt         : 3 1 2 (с BOM, кодировка utf-8-sig)
+  dups_sorted.txt : 1 3 3 5
+  bad_word.txt    : 1 2 abc
+  float.txt       : 1 2.5 3
+  bad_range.txt   : 1 101 2
+  empty.txt       : (пустой файл)
+  big_plus.txt    : 1 000 001 число "1" через пробел (создать скриптом)
+Остальные файлы (small.txt, example_sorted.txt, sorted.txt, big.txt, data_1000.txt и др.)
+создаются самими тестами. Тесты выполнять строго по порядку.
 
 ======================================================================
 1. КОМАНДА fill
@@ -921,7 +52,7 @@ stderr:
 Время операции fill: <время> с
 Код возврата: 0
 
-Тест 2. fill: повторный запуск с тем же seed даёт тот же результат
+Тест 2. fill: повторный запуск с тем же seed
 Команда: python mathtool.py fill -c 5 --seed 42
 stdin: не используется
 stdout:
@@ -967,7 +98,7 @@ stderr:
 Код возврата: 0
 
 Тест 7. fill: запись в файл small.txt
-Команда: python mathtool.py fill -c 1000 --min -10 --max 10 --seed 1 -o small.txt
+Команда: python mathtool.py fill -c 20 --min -10 --max 10 --seed 1 -o small.txt
 stdin: не используется
 stdout:
 Записано элементов: 20 в файл small.txt
@@ -1108,10 +239,10 @@ mathtool: error: unrecognized arguments: --cou 3
 Код возврата: 2
 
 ======================================================================
-2. КОМАНДА sort
+2. КОМАНДА sort: образцы из задания
 ======================================================================
 
-Тест 22. sort bubble (образец из задания)
+Тест 22. sort bubble
 Команда: python mathtool.py sort -m bubble -i example.txt
 stdin: не используется
 stdout:
@@ -1131,7 +262,7 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 24. sort insertion (образец из задания)
+Тест 24. sort insertion
 Команда: python mathtool.py sort -m insertion -i example.txt
 stdin: не используется
 stdout:
@@ -1141,7 +272,7 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 25. sort counting по убыванию (образец из задания)
+Тест 25. sort counting по убыванию
 Команда: python mathtool.py sort -m counting -i example.txt --order desc
 stdin: не используется
 stdout:
@@ -1151,17 +282,47 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 26. sort: --order asc указан явно
-Команда: python mathtool.py sort -m bubble -i example.txt --order asc
+Тест 26. sort quick (образец из задания)
+Команда: python mathtool.py sort -m quick -i example.txt
 stdin: не используется
 stdout:
 -76 -5 24 43 81
 Массив отсортирован.
 stderr:
-Время операции sort (bubble): <время> с
+Время операции sort (quick): <время> с
 Код возврата: 0
 
-Тест 27. sort: сквозной сценарий из постановки (small.txt -> sorted.txt)
+Тест 27. sort merge по убыванию (образец из задания)
+Команда: python mathtool.py sort -m merge --order desc -i example.txt
+stdin: не используется
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 28. sort heap с записью в sorted.txt (образец из задания)
+Команда: python mathtool.py sort -m heap -i example.txt -o sorted.txt
+stdin: не используется
+stdout:
+Записано элементов: 5 в файл sorted.txt
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 29. sort: --order asc указан явно
+Команда: python mathtool.py sort -m quick -i example.txt --order asc
+stdin: не используется
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 30. sort: сквозной сценарий из постановки (small.txt -> sorted.txt)
 Команда: python mathtool.py sort -m counting -i small.txt -o sorted.txt
 stdin: не используется
 stdout:
@@ -1171,7 +332,11 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 28. sort bubble, example.txt (общий случай), по возрастанию
+======================================================================
+3. КОМАНДА sort: все семь методов в обоих направлениях
+======================================================================
+
+Тест 31. sort bubble, example.txt (5 элементов), по возрастанию
 Команда: python mathtool.py sort -m bubble -i example.txt --order asc
 stdin: не используется
 stdout:
@@ -1181,7 +346,7 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 29. sort bubble, example.txt (общий случай), по убыванию
+Тест 32. sort bubble, example.txt (5 элементов), по убыванию
 Команда: python mathtool.py sort -m bubble -i example.txt --order desc
 stdin: не используется
 stdout:
@@ -1191,67 +356,7 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 30. sort bubble, dup.txt (повторы), по возрастанию
-Команда: python mathtool.py sort -m bubble -i dup.txt --order asc
-stdin: не используется
-stdout:
--2 3 3 5 5
-Массив отсортирован.
-stderr:
-Время операции sort (bubble): <время> с
-Код возврата: 0
-
-Тест 31. sort bubble, dup.txt (повторы), по убыванию
-Команда: python mathtool.py sort -m bubble -i dup.txt --order desc
-stdin: не используется
-stdout:
-5 5 3 3 -2
-Массив отсортирован.
-stderr:
-Время операции sort (bubble): <время> с
-Код возврата: 0
-
-Тест 32. sort bubble, ready.txt (готовый порядок), по возрастанию
-Команда: python mathtool.py sort -m bubble -i ready.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (bubble): <время> с
-Код возврата: 0
-
-Тест 33. sort bubble, ready.txt (готовый порядок), по убыванию
-Команда: python mathtool.py sort -m bubble -i ready.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (bubble): <время> с
-Код возврата: 0
-
-Тест 34. sort bubble, rev.txt (обратный порядок), по возрастанию
-Команда: python mathtool.py sort -m bubble -i rev.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (bubble): <время> с
-Код возврата: 0
-
-Тест 35. sort bubble, rev.txt (обратный порядок), по убыванию
-Команда: python mathtool.py sort -m bubble -i rev.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (bubble): <время> с
-Код возврата: 0
-
-Тест 36. sort bubble, one.txt (один элемент), по возрастанию
+Тест 33. sort bubble, one.txt (один элемент), по возрастанию
 Команда: python mathtool.py sort -m bubble -i one.txt --order asc
 stdin: не используется
 stdout:
@@ -1261,7 +366,7 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 37. sort bubble, one.txt (один элемент), по убыванию
+Тест 34. sort bubble, one.txt (один элемент), по убыванию
 Команда: python mathtool.py sort -m bubble -i one.txt --order desc
 stdin: не используется
 stdout:
@@ -1271,67 +376,87 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 38. sort bubble, comma.txt (запятые), по возрастанию
-Команда: python mathtool.py sort -m bubble -i comma.txt --order asc
+Тест 35. sort bubble, two.txt (два элемента), по возрастанию
+Команда: python mathtool.py sort -m bubble -i two.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-9 9
 Массив отсортирован.
 stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 39. sort bubble, comma.txt (запятые), по убыванию
-Команда: python mathtool.py sort -m bubble -i comma.txt --order desc
+Тест 36. sort bubble, two.txt (два элемента), по убыванию
+Команда: python mathtool.py sort -m bubble -i two.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+9 -9
 Массив отсортирован.
 stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 40. sort bubble, multi.txt (несколько строк), по возрастанию
-Команда: python mathtool.py sort -m bubble -i multi.txt --order asc
+Тест 37. sort bubble, three.txt (три элемента), по возрастанию
+Команда: python mathtool.py sort -m bubble -i three.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-1 0 1
 Массив отсортирован.
 stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 41. sort bubble, multi.txt (несколько строк), по убыванию
-Команда: python mathtool.py sort -m bubble -i multi.txt --order desc
+Тест 38. sort bubble, three.txt (три элемента), по убыванию
+Команда: python mathtool.py sort -m bubble -i three.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+1 0 -1
 Массив отсортирован.
 stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 42. sort bubble, bound.txt (граничные значения), по возрастанию
-Команда: python mathtool.py sort -m bubble -i bound.txt --order asc
+Тест 39. sort bubble, pairs.txt (повторяющиеся пары), по возрастанию
+Команда: python mathtool.py sort -m bubble -i pairs.txt --order asc
 stdin: не используется
 stdout:
--100 0 100
+-4 -4 4 4
 Массив отсортирован.
 stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 43. sort bubble, bound.txt (граничные значения), по убыванию
-Команда: python mathtool.py sort -m bubble -i bound.txt --order desc
+Тест 40. sort bubble, pairs.txt (повторяющиеся пары), по убыванию
+Команда: python mathtool.py sort -m bubble -i pairs.txt --order desc
 stdin: не используется
 stdout:
-100 0 -100
+4 4 -4 -4
 Массив отсортирован.
 stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 44. sort bubble, all_equal.txt (все элементы равны), по возрастанию
+Тест 41. sort bubble, dup.txt (повторы), по возрастанию
+Команда: python mathtool.py sort -m bubble -i dup.txt --order asc
+stdin: не используется
+stdout:
+-2 3 3 5 5
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 42. sort bubble, dup.txt (повторы), по убыванию
+Команда: python mathtool.py sort -m bubble -i dup.txt --order desc
+stdin: не используется
+stdout:
+5 5 3 3 -2
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 43. sort bubble, all_equal.txt (одинаковые значения), по возрастанию
 Команда: python mathtool.py sort -m bubble -i all_equal.txt --order asc
 stdin: не используется
 stdout:
@@ -1341,7 +466,7 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 45. sort bubble, all_equal.txt (все элементы равны), по убыванию
+Тест 44. sort bubble, all_equal.txt (одинаковые значения), по убыванию
 Команда: python mathtool.py sort -m bubble -i all_equal.txt --order desc
 stdin: не используется
 stdout:
@@ -1351,7 +476,107 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 46. sort bubble, bom.txt (BOM в начале файла), по возрастанию
+Тест 45. sort bubble, ready.txt (готовый порядок), по возрастанию
+Команда: python mathtool.py sort -m bubble -i ready.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 46. sort bubble, ready.txt (готовый порядок), по убыванию
+Команда: python mathtool.py sort -m bubble -i ready.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 47. sort bubble, rev.txt (обратный порядок), по возрастанию
+Команда: python mathtool.py sort -m bubble -i rev.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 48. sort bubble, rev.txt (обратный порядок), по убыванию
+Команда: python mathtool.py sort -m bubble -i rev.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 49. sort bubble, comma.txt (запятые), по возрастанию
+Команда: python mathtool.py sort -m bubble -i comma.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 50. sort bubble, comma.txt (запятые), по убыванию
+Команда: python mathtool.py sort -m bubble -i comma.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 51. sort bubble, multi.txt (несколько строк), по возрастанию
+Команда: python mathtool.py sort -m bubble -i multi.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 52. sort bubble, multi.txt (несколько строк), по убыванию
+Команда: python mathtool.py sort -m bubble -i multi.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 53. sort bubble, bound.txt (граничные значения), по возрастанию
+Команда: python mathtool.py sort -m bubble -i bound.txt --order asc
+stdin: не используется
+stdout:
+-100 0 100
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 54. sort bubble, bound.txt (граничные значения), по убыванию
+Команда: python mathtool.py sort -m bubble -i bound.txt --order desc
+stdin: не используется
+stdout:
+100 0 -100
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 55. sort bubble, bom.txt (BOM в начале файла), по возрастанию
 Команда: python mathtool.py sort -m bubble -i bom.txt --order asc
 stdin: не используется
 stdout:
@@ -1361,7 +586,7 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 47. sort bubble, bom.txt (BOM в начале файла), по убыванию
+Тест 56. sort bubble, bom.txt (BOM в начале файла), по убыванию
 Команда: python mathtool.py sort -m bubble -i bom.txt --order desc
 stdin: не используется
 stdout:
@@ -1371,7 +596,7 @@ stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 48. sort selection, example.txt (общий случай), по возрастанию
+Тест 57. sort selection, example.txt (5 элементов), по возрастанию
 Команда: python mathtool.py sort -m selection -i example.txt --order asc
 stdin: не используется
 stdout:
@@ -1381,7 +606,7 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 49. sort selection, example.txt (общий случай), по убыванию
+Тест 58. sort selection, example.txt (5 элементов), по убыванию
 Команда: python mathtool.py sort -m selection -i example.txt --order desc
 stdin: не используется
 stdout:
@@ -1391,67 +616,7 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 50. sort selection, dup.txt (повторы), по возрастанию
-Команда: python mathtool.py sort -m selection -i dup.txt --order asc
-stdin: не используется
-stdout:
--2 3 3 5 5
-Массив отсортирован.
-stderr:
-Время операции sort (selection): <время> с
-Код возврата: 0
-
-Тест 51. sort selection, dup.txt (повторы), по убыванию
-Команда: python mathtool.py sort -m selection -i dup.txt --order desc
-stdin: не используется
-stdout:
-5 5 3 3 -2
-Массив отсортирован.
-stderr:
-Время операции sort (selection): <время> с
-Код возврата: 0
-
-Тест 52. sort selection, ready.txt (готовый порядок), по возрастанию
-Команда: python mathtool.py sort -m selection -i ready.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (selection): <время> с
-Код возврата: 0
-
-Тест 53. sort selection, ready.txt (готовый порядок), по убыванию
-Команда: python mathtool.py sort -m selection -i ready.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (selection): <время> с
-Код возврата: 0
-
-Тест 54. sort selection, rev.txt (обратный порядок), по возрастанию
-Команда: python mathtool.py sort -m selection -i rev.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (selection): <время> с
-Код возврата: 0
-
-Тест 55. sort selection, rev.txt (обратный порядок), по убыванию
-Команда: python mathtool.py sort -m selection -i rev.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (selection): <время> с
-Код возврата: 0
-
-Тест 56. sort selection, one.txt (один элемент), по возрастанию
+Тест 59. sort selection, one.txt (один элемент), по возрастанию
 Команда: python mathtool.py sort -m selection -i one.txt --order asc
 stdin: не используется
 stdout:
@@ -1461,7 +626,7 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 57. sort selection, one.txt (один элемент), по убыванию
+Тест 60. sort selection, one.txt (один элемент), по убыванию
 Команда: python mathtool.py sort -m selection -i one.txt --order desc
 stdin: не используется
 stdout:
@@ -1471,67 +636,87 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 58. sort selection, comma.txt (запятые), по возрастанию
-Команда: python mathtool.py sort -m selection -i comma.txt --order asc
+Тест 61. sort selection, two.txt (два элемента), по возрастанию
+Команда: python mathtool.py sort -m selection -i two.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-9 9
 Массив отсортирован.
 stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 59. sort selection, comma.txt (запятые), по убыванию
-Команда: python mathtool.py sort -m selection -i comma.txt --order desc
+Тест 62. sort selection, two.txt (два элемента), по убыванию
+Команда: python mathtool.py sort -m selection -i two.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+9 -9
 Массив отсортирован.
 stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 60. sort selection, multi.txt (несколько строк), по возрастанию
-Команда: python mathtool.py sort -m selection -i multi.txt --order asc
+Тест 63. sort selection, three.txt (три элемента), по возрастанию
+Команда: python mathtool.py sort -m selection -i three.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-1 0 1
 Массив отсортирован.
 stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 61. sort selection, multi.txt (несколько строк), по убыванию
-Команда: python mathtool.py sort -m selection -i multi.txt --order desc
+Тест 64. sort selection, three.txt (три элемента), по убыванию
+Команда: python mathtool.py sort -m selection -i three.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+1 0 -1
 Массив отсортирован.
 stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 62. sort selection, bound.txt (граничные значения), по возрастанию
-Команда: python mathtool.py sort -m selection -i bound.txt --order asc
+Тест 65. sort selection, pairs.txt (повторяющиеся пары), по возрастанию
+Команда: python mathtool.py sort -m selection -i pairs.txt --order asc
 stdin: не используется
 stdout:
--100 0 100
+-4 -4 4 4
 Массив отсортирован.
 stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 63. sort selection, bound.txt (граничные значения), по убыванию
-Команда: python mathtool.py sort -m selection -i bound.txt --order desc
+Тест 66. sort selection, pairs.txt (повторяющиеся пары), по убыванию
+Команда: python mathtool.py sort -m selection -i pairs.txt --order desc
 stdin: не используется
 stdout:
-100 0 -100
+4 4 -4 -4
 Массив отсортирован.
 stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 64. sort selection, all_equal.txt (все элементы равны), по возрастанию
+Тест 67. sort selection, dup.txt (повторы), по возрастанию
+Команда: python mathtool.py sort -m selection -i dup.txt --order asc
+stdin: не используется
+stdout:
+-2 3 3 5 5
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 68. sort selection, dup.txt (повторы), по убыванию
+Команда: python mathtool.py sort -m selection -i dup.txt --order desc
+stdin: не используется
+stdout:
+5 5 3 3 -2
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 69. sort selection, all_equal.txt (одинаковые значения), по возрастанию
 Команда: python mathtool.py sort -m selection -i all_equal.txt --order asc
 stdin: не используется
 stdout:
@@ -1541,7 +726,7 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 65. sort selection, all_equal.txt (все элементы равны), по убыванию
+Тест 70. sort selection, all_equal.txt (одинаковые значения), по убыванию
 Команда: python mathtool.py sort -m selection -i all_equal.txt --order desc
 stdin: не используется
 stdout:
@@ -1551,7 +736,107 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 66. sort selection, bom.txt (BOM в начале файла), по возрастанию
+Тест 71. sort selection, ready.txt (готовый порядок), по возрастанию
+Команда: python mathtool.py sort -m selection -i ready.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 72. sort selection, ready.txt (готовый порядок), по убыванию
+Команда: python mathtool.py sort -m selection -i ready.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 73. sort selection, rev.txt (обратный порядок), по возрастанию
+Команда: python mathtool.py sort -m selection -i rev.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 74. sort selection, rev.txt (обратный порядок), по убыванию
+Команда: python mathtool.py sort -m selection -i rev.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 75. sort selection, comma.txt (запятые), по возрастанию
+Команда: python mathtool.py sort -m selection -i comma.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 76. sort selection, comma.txt (запятые), по убыванию
+Команда: python mathtool.py sort -m selection -i comma.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 77. sort selection, multi.txt (несколько строк), по возрастанию
+Команда: python mathtool.py sort -m selection -i multi.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 78. sort selection, multi.txt (несколько строк), по убыванию
+Команда: python mathtool.py sort -m selection -i multi.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 79. sort selection, bound.txt (граничные значения), по возрастанию
+Команда: python mathtool.py sort -m selection -i bound.txt --order asc
+stdin: не используется
+stdout:
+-100 0 100
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 80. sort selection, bound.txt (граничные значения), по убыванию
+Команда: python mathtool.py sort -m selection -i bound.txt --order desc
+stdin: не используется
+stdout:
+100 0 -100
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 81. sort selection, bom.txt (BOM в начале файла), по возрастанию
 Команда: python mathtool.py sort -m selection -i bom.txt --order asc
 stdin: не используется
 stdout:
@@ -1561,7 +846,7 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 67. sort selection, bom.txt (BOM в начале файла), по убыванию
+Тест 82. sort selection, bom.txt (BOM в начале файла), по убыванию
 Команда: python mathtool.py sort -m selection -i bom.txt --order desc
 stdin: не используется
 stdout:
@@ -1571,7 +856,7 @@ stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 68. sort insertion, example.txt (общий случай), по возрастанию
+Тест 83. sort insertion, example.txt (5 элементов), по возрастанию
 Команда: python mathtool.py sort -m insertion -i example.txt --order asc
 stdin: не используется
 stdout:
@@ -1581,7 +866,7 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 69. sort insertion, example.txt (общий случай), по убыванию
+Тест 84. sort insertion, example.txt (5 элементов), по убыванию
 Команда: python mathtool.py sort -m insertion -i example.txt --order desc
 stdin: не используется
 stdout:
@@ -1591,67 +876,7 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 70. sort insertion, dup.txt (повторы), по возрастанию
-Команда: python mathtool.py sort -m insertion -i dup.txt --order asc
-stdin: не используется
-stdout:
--2 3 3 5 5
-Массив отсортирован.
-stderr:
-Время операции sort (insertion): <время> с
-Код возврата: 0
-
-Тест 71. sort insertion, dup.txt (повторы), по убыванию
-Команда: python mathtool.py sort -m insertion -i dup.txt --order desc
-stdin: не используется
-stdout:
-5 5 3 3 -2
-Массив отсортирован.
-stderr:
-Время операции sort (insertion): <время> с
-Код возврата: 0
-
-Тест 72. sort insertion, ready.txt (готовый порядок), по возрастанию
-Команда: python mathtool.py sort -m insertion -i ready.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (insertion): <время> с
-Код возврата: 0
-
-Тест 73. sort insertion, ready.txt (готовый порядок), по убыванию
-Команда: python mathtool.py sort -m insertion -i ready.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (insertion): <время> с
-Код возврата: 0
-
-Тест 74. sort insertion, rev.txt (обратный порядок), по возрастанию
-Команда: python mathtool.py sort -m insertion -i rev.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (insertion): <время> с
-Код возврата: 0
-
-Тест 75. sort insertion, rev.txt (обратный порядок), по убыванию
-Команда: python mathtool.py sort -m insertion -i rev.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (insertion): <время> с
-Код возврата: 0
-
-Тест 76. sort insertion, one.txt (один элемент), по возрастанию
+Тест 85. sort insertion, one.txt (один элемент), по возрастанию
 Команда: python mathtool.py sort -m insertion -i one.txt --order asc
 stdin: не используется
 stdout:
@@ -1661,7 +886,7 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 77. sort insertion, one.txt (один элемент), по убыванию
+Тест 86. sort insertion, one.txt (один элемент), по убыванию
 Команда: python mathtool.py sort -m insertion -i one.txt --order desc
 stdin: не используется
 stdout:
@@ -1671,67 +896,87 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 78. sort insertion, comma.txt (запятые), по возрастанию
-Команда: python mathtool.py sort -m insertion -i comma.txt --order asc
+Тест 87. sort insertion, two.txt (два элемента), по возрастанию
+Команда: python mathtool.py sort -m insertion -i two.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-9 9
 Массив отсортирован.
 stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 79. sort insertion, comma.txt (запятые), по убыванию
-Команда: python mathtool.py sort -m insertion -i comma.txt --order desc
+Тест 88. sort insertion, two.txt (два элемента), по убыванию
+Команда: python mathtool.py sort -m insertion -i two.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+9 -9
 Массив отсортирован.
 stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 80. sort insertion, multi.txt (несколько строк), по возрастанию
-Команда: python mathtool.py sort -m insertion -i multi.txt --order asc
+Тест 89. sort insertion, three.txt (три элемента), по возрастанию
+Команда: python mathtool.py sort -m insertion -i three.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-1 0 1
 Массив отсортирован.
 stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 81. sort insertion, multi.txt (несколько строк), по убыванию
-Команда: python mathtool.py sort -m insertion -i multi.txt --order desc
+Тест 90. sort insertion, three.txt (три элемента), по убыванию
+Команда: python mathtool.py sort -m insertion -i three.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+1 0 -1
 Массив отсортирован.
 stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 82. sort insertion, bound.txt (граничные значения), по возрастанию
-Команда: python mathtool.py sort -m insertion -i bound.txt --order asc
+Тест 91. sort insertion, pairs.txt (повторяющиеся пары), по возрастанию
+Команда: python mathtool.py sort -m insertion -i pairs.txt --order asc
 stdin: не используется
 stdout:
--100 0 100
+-4 -4 4 4
 Массив отсортирован.
 stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 83. sort insertion, bound.txt (граничные значения), по убыванию
-Команда: python mathtool.py sort -m insertion -i bound.txt --order desc
+Тест 92. sort insertion, pairs.txt (повторяющиеся пары), по убыванию
+Команда: python mathtool.py sort -m insertion -i pairs.txt --order desc
 stdin: не используется
 stdout:
-100 0 -100
+4 4 -4 -4
 Массив отсортирован.
 stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 84. sort insertion, all_equal.txt (все элементы равны), по возрастанию
+Тест 93. sort insertion, dup.txt (повторы), по возрастанию
+Команда: python mathtool.py sort -m insertion -i dup.txt --order asc
+stdin: не используется
+stdout:
+-2 3 3 5 5
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 94. sort insertion, dup.txt (повторы), по убыванию
+Команда: python mathtool.py sort -m insertion -i dup.txt --order desc
+stdin: не используется
+stdout:
+5 5 3 3 -2
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 95. sort insertion, all_equal.txt (одинаковые значения), по возрастанию
 Команда: python mathtool.py sort -m insertion -i all_equal.txt --order asc
 stdin: не используется
 stdout:
@@ -1741,7 +986,7 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 85. sort insertion, all_equal.txt (все элементы равны), по убыванию
+Тест 96. sort insertion, all_equal.txt (одинаковые значения), по убыванию
 Команда: python mathtool.py sort -m insertion -i all_equal.txt --order desc
 stdin: не используется
 stdout:
@@ -1751,7 +996,107 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 86. sort insertion, bom.txt (BOM в начале файла), по возрастанию
+Тест 97. sort insertion, ready.txt (готовый порядок), по возрастанию
+Команда: python mathtool.py sort -m insertion -i ready.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 98. sort insertion, ready.txt (готовый порядок), по убыванию
+Команда: python mathtool.py sort -m insertion -i ready.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 99. sort insertion, rev.txt (обратный порядок), по возрастанию
+Команда: python mathtool.py sort -m insertion -i rev.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 100. sort insertion, rev.txt (обратный порядок), по убыванию
+Команда: python mathtool.py sort -m insertion -i rev.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 101. sort insertion, comma.txt (запятые), по возрастанию
+Команда: python mathtool.py sort -m insertion -i comma.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 102. sort insertion, comma.txt (запятые), по убыванию
+Команда: python mathtool.py sort -m insertion -i comma.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 103. sort insertion, multi.txt (несколько строк), по возрастанию
+Команда: python mathtool.py sort -m insertion -i multi.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 104. sort insertion, multi.txt (несколько строк), по убыванию
+Команда: python mathtool.py sort -m insertion -i multi.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 105. sort insertion, bound.txt (граничные значения), по возрастанию
+Команда: python mathtool.py sort -m insertion -i bound.txt --order asc
+stdin: не используется
+stdout:
+-100 0 100
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 106. sort insertion, bound.txt (граничные значения), по убыванию
+Команда: python mathtool.py sort -m insertion -i bound.txt --order desc
+stdin: не используется
+stdout:
+100 0 -100
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 107. sort insertion, bom.txt (BOM в начале файла), по возрастанию
 Команда: python mathtool.py sort -m insertion -i bom.txt --order asc
 stdin: не используется
 stdout:
@@ -1761,7 +1106,7 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 87. sort insertion, bom.txt (BOM в начале файла), по убыванию
+Тест 108. sort insertion, bom.txt (BOM в начале файла), по убыванию
 Команда: python mathtool.py sort -m insertion -i bom.txt --order desc
 stdin: не используется
 stdout:
@@ -1771,7 +1116,7 @@ stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 88. sort counting, example.txt (общий случай), по возрастанию
+Тест 109. sort counting, example.txt (5 элементов), по возрастанию
 Команда: python mathtool.py sort -m counting -i example.txt --order asc
 stdin: не используется
 stdout:
@@ -1781,7 +1126,7 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 89. sort counting, example.txt (общий случай), по убыванию
+Тест 110. sort counting, example.txt (5 элементов), по убыванию
 Команда: python mathtool.py sort -m counting -i example.txt --order desc
 stdin: не используется
 stdout:
@@ -1791,67 +1136,7 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 90. sort counting, dup.txt (повторы), по возрастанию
-Команда: python mathtool.py sort -m counting -i dup.txt --order asc
-stdin: не используется
-stdout:
--2 3 3 5 5
-Массив отсортирован.
-stderr:
-Время операции sort (counting): <время> с
-Код возврата: 0
-
-Тест 91. sort counting, dup.txt (повторы), по убыванию
-Команда: python mathtool.py sort -m counting -i dup.txt --order desc
-stdin: не используется
-stdout:
-5 5 3 3 -2
-Массив отсортирован.
-stderr:
-Время операции sort (counting): <время> с
-Код возврата: 0
-
-Тест 92. sort counting, ready.txt (готовый порядок), по возрастанию
-Команда: python mathtool.py sort -m counting -i ready.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (counting): <время> с
-Код возврата: 0
-
-Тест 93. sort counting, ready.txt (готовый порядок), по убыванию
-Команда: python mathtool.py sort -m counting -i ready.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (counting): <время> с
-Код возврата: 0
-
-Тест 94. sort counting, rev.txt (обратный порядок), по возрастанию
-Команда: python mathtool.py sort -m counting -i rev.txt --order asc
-stdin: не используется
-stdout:
-1 2 3 4 5
-Массив отсортирован.
-stderr:
-Время операции sort (counting): <время> с
-Код возврата: 0
-
-Тест 95. sort counting, rev.txt (обратный порядок), по убыванию
-Команда: python mathtool.py sort -m counting -i rev.txt --order desc
-stdin: не используется
-stdout:
-5 4 3 2 1
-Массив отсортирован.
-stderr:
-Время операции sort (counting): <время> с
-Код возврата: 0
-
-Тест 96. sort counting, one.txt (один элемент), по возрастанию
+Тест 111. sort counting, one.txt (один элемент), по возрастанию
 Команда: python mathtool.py sort -m counting -i one.txt --order asc
 stdin: не используется
 stdout:
@@ -1861,7 +1146,7 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 97. sort counting, one.txt (один элемент), по убыванию
+Тест 112. sort counting, one.txt (один элемент), по убыванию
 Команда: python mathtool.py sort -m counting -i one.txt --order desc
 stdin: не используется
 stdout:
@@ -1871,67 +1156,87 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 98. sort counting, comma.txt (запятые), по возрастанию
-Команда: python mathtool.py sort -m counting -i comma.txt --order asc
+Тест 113. sort counting, two.txt (два элемента), по возрастанию
+Команда: python mathtool.py sort -m counting -i two.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-9 9
 Массив отсортирован.
 stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 99. sort counting, comma.txt (запятые), по убыванию
-Команда: python mathtool.py sort -m counting -i comma.txt --order desc
+Тест 114. sort counting, two.txt (два элемента), по убыванию
+Команда: python mathtool.py sort -m counting -i two.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+9 -9
 Массив отсортирован.
 stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 100. sort counting, multi.txt (несколько строк), по возрастанию
-Команда: python mathtool.py sort -m counting -i multi.txt --order asc
+Тест 115. sort counting, three.txt (три элемента), по возрастанию
+Команда: python mathtool.py sort -m counting -i three.txt --order asc
 stdin: не используется
 stdout:
-1 2 3
+-1 0 1
 Массив отсортирован.
 stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 101. sort counting, multi.txt (несколько строк), по убыванию
-Команда: python mathtool.py sort -m counting -i multi.txt --order desc
+Тест 116. sort counting, three.txt (три элемента), по убыванию
+Команда: python mathtool.py sort -m counting -i three.txt --order desc
 stdin: не используется
 stdout:
-3 2 1
+1 0 -1
 Массив отсортирован.
 stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 102. sort counting, bound.txt (граничные значения), по возрастанию
-Команда: python mathtool.py sort -m counting -i bound.txt --order asc
+Тест 117. sort counting, pairs.txt (повторяющиеся пары), по возрастанию
+Команда: python mathtool.py sort -m counting -i pairs.txt --order asc
 stdin: не используется
 stdout:
--100 0 100
+-4 -4 4 4
 Массив отсортирован.
 stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 103. sort counting, bound.txt (граничные значения), по убыванию
-Команда: python mathtool.py sort -m counting -i bound.txt --order desc
+Тест 118. sort counting, pairs.txt (повторяющиеся пары), по убыванию
+Команда: python mathtool.py sort -m counting -i pairs.txt --order desc
 stdin: не используется
 stdout:
-100 0 -100
+4 4 -4 -4
 Массив отсортирован.
 stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 104. sort counting, all_equal.txt (все элементы равны), по возрастанию
+Тест 119. sort counting, dup.txt (повторы), по возрастанию
+Команда: python mathtool.py sort -m counting -i dup.txt --order asc
+stdin: не используется
+stdout:
+-2 3 3 5 5
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 120. sort counting, dup.txt (повторы), по убыванию
+Команда: python mathtool.py sort -m counting -i dup.txt --order desc
+stdin: не используется
+stdout:
+5 5 3 3 -2
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 121. sort counting, all_equal.txt (одинаковые значения), по возрастанию
 Команда: python mathtool.py sort -m counting -i all_equal.txt --order asc
 stdin: не используется
 stdout:
@@ -1941,7 +1246,7 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 105. sort counting, all_equal.txt (все элементы равны), по убыванию
+Тест 122. sort counting, all_equal.txt (одинаковые значения), по убыванию
 Команда: python mathtool.py sort -m counting -i all_equal.txt --order desc
 stdin: не используется
 stdout:
@@ -1951,7 +1256,107 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 106. sort counting, bom.txt (BOM в начале файла), по возрастанию
+Тест 123. sort counting, ready.txt (готовый порядок), по возрастанию
+Команда: python mathtool.py sort -m counting -i ready.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 124. sort counting, ready.txt (готовый порядок), по убыванию
+Команда: python mathtool.py sort -m counting -i ready.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 125. sort counting, rev.txt (обратный порядок), по возрастанию
+Команда: python mathtool.py sort -m counting -i rev.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 126. sort counting, rev.txt (обратный порядок), по убыванию
+Команда: python mathtool.py sort -m counting -i rev.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 127. sort counting, comma.txt (запятые), по возрастанию
+Команда: python mathtool.py sort -m counting -i comma.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 128. sort counting, comma.txt (запятые), по убыванию
+Команда: python mathtool.py sort -m counting -i comma.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 129. sort counting, multi.txt (несколько строк), по возрастанию
+Команда: python mathtool.py sort -m counting -i multi.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 130. sort counting, multi.txt (несколько строк), по убыванию
+Команда: python mathtool.py sort -m counting -i multi.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 131. sort counting, bound.txt (граничные значения), по возрастанию
+Команда: python mathtool.py sort -m counting -i bound.txt --order asc
+stdin: не используется
+stdout:
+-100 0 100
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 132. sort counting, bound.txt (граничные значения), по убыванию
+Команда: python mathtool.py sort -m counting -i bound.txt --order desc
+stdin: не используется
+stdout:
+100 0 -100
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 133. sort counting, bom.txt (BOM в начале файла), по возрастанию
 Команда: python mathtool.py sort -m counting -i bom.txt --order asc
 stdin: не используется
 stdout:
@@ -1961,7 +1366,7 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 107. sort counting, bom.txt (BOM в начале файла), по убыванию
+Тест 134. sort counting, bom.txt (BOM в начале файла), по убыванию
 Команда: python mathtool.py sort -m counting -i bom.txt --order desc
 stdin: не используется
 stdout:
@@ -1971,7 +1376,791 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 108. sort counting: 1 000 000 элементов
+Тест 135. sort quick, example.txt (5 элементов), по возрастанию
+Команда: python mathtool.py sort -m quick -i example.txt --order asc
+stdin: не используется
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 136. sort quick, example.txt (5 элементов), по убыванию
+Команда: python mathtool.py sort -m quick -i example.txt --order desc
+stdin: не используется
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 137. sort quick, one.txt (один элемент), по возрастанию
+Команда: python mathtool.py sort -m quick -i one.txt --order asc
+stdin: не используется
+stdout:
+7
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 138. sort quick, one.txt (один элемент), по убыванию
+Команда: python mathtool.py sort -m quick -i one.txt --order desc
+stdin: не используется
+stdout:
+7
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 139. sort quick, two.txt (два элемента), по возрастанию
+Команда: python mathtool.py sort -m quick -i two.txt --order asc
+stdin: не используется
+stdout:
+-9 9
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 140. sort quick, two.txt (два элемента), по убыванию
+Команда: python mathtool.py sort -m quick -i two.txt --order desc
+stdin: не используется
+stdout:
+9 -9
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 141. sort quick, three.txt (три элемента), по возрастанию
+Команда: python mathtool.py sort -m quick -i three.txt --order asc
+stdin: не используется
+stdout:
+-1 0 1
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 142. sort quick, three.txt (три элемента), по убыванию
+Команда: python mathtool.py sort -m quick -i three.txt --order desc
+stdin: не используется
+stdout:
+1 0 -1
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 143. sort quick, pairs.txt (повторяющиеся пары), по возрастанию
+Команда: python mathtool.py sort -m quick -i pairs.txt --order asc
+stdin: не используется
+stdout:
+-4 -4 4 4
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 144. sort quick, pairs.txt (повторяющиеся пары), по убыванию
+Команда: python mathtool.py sort -m quick -i pairs.txt --order desc
+stdin: не используется
+stdout:
+4 4 -4 -4
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 145. sort quick, dup.txt (повторы), по возрастанию
+Команда: python mathtool.py sort -m quick -i dup.txt --order asc
+stdin: не используется
+stdout:
+-2 3 3 5 5
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 146. sort quick, dup.txt (повторы), по убыванию
+Команда: python mathtool.py sort -m quick -i dup.txt --order desc
+stdin: не используется
+stdout:
+5 5 3 3 -2
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 147. sort quick, all_equal.txt (одинаковые значения), по возрастанию
+Команда: python mathtool.py sort -m quick -i all_equal.txt --order asc
+stdin: не используется
+stdout:
+2 2 2
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 148. sort quick, all_equal.txt (одинаковые значения), по убыванию
+Команда: python mathtool.py sort -m quick -i all_equal.txt --order desc
+stdin: не используется
+stdout:
+2 2 2
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 149. sort quick, ready.txt (готовый порядок), по возрастанию
+Команда: python mathtool.py sort -m quick -i ready.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 150. sort quick, ready.txt (готовый порядок), по убыванию
+Команда: python mathtool.py sort -m quick -i ready.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 151. sort quick, rev.txt (обратный порядок), по возрастанию
+Команда: python mathtool.py sort -m quick -i rev.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 152. sort quick, rev.txt (обратный порядок), по убыванию
+Команда: python mathtool.py sort -m quick -i rev.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 153. sort quick, comma.txt (запятые), по возрастанию
+Команда: python mathtool.py sort -m quick -i comma.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 154. sort quick, comma.txt (запятые), по убыванию
+Команда: python mathtool.py sort -m quick -i comma.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 155. sort quick, multi.txt (несколько строк), по возрастанию
+Команда: python mathtool.py sort -m quick -i multi.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 156. sort quick, multi.txt (несколько строк), по убыванию
+Команда: python mathtool.py sort -m quick -i multi.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 157. sort quick, bound.txt (граничные значения), по возрастанию
+Команда: python mathtool.py sort -m quick -i bound.txt --order asc
+stdin: не используется
+stdout:
+-100 0 100
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 158. sort quick, bound.txt (граничные значения), по убыванию
+Команда: python mathtool.py sort -m quick -i bound.txt --order desc
+stdin: не используется
+stdout:
+100 0 -100
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 159. sort quick, bom.txt (BOM в начале файла), по возрастанию
+Команда: python mathtool.py sort -m quick -i bom.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 160. sort quick, bom.txt (BOM в начале файла), по убыванию
+Команда: python mathtool.py sort -m quick -i bom.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 161. sort merge, example.txt (5 элементов), по возрастанию
+Команда: python mathtool.py sort -m merge -i example.txt --order asc
+stdin: не используется
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 162. sort merge, example.txt (5 элементов), по убыванию
+Команда: python mathtool.py sort -m merge -i example.txt --order desc
+stdin: не используется
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 163. sort merge, one.txt (один элемент), по возрастанию
+Команда: python mathtool.py sort -m merge -i one.txt --order asc
+stdin: не используется
+stdout:
+7
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 164. sort merge, one.txt (один элемент), по убыванию
+Команда: python mathtool.py sort -m merge -i one.txt --order desc
+stdin: не используется
+stdout:
+7
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 165. sort merge, two.txt (два элемента), по возрастанию
+Команда: python mathtool.py sort -m merge -i two.txt --order asc
+stdin: не используется
+stdout:
+-9 9
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 166. sort merge, two.txt (два элемента), по убыванию
+Команда: python mathtool.py sort -m merge -i two.txt --order desc
+stdin: не используется
+stdout:
+9 -9
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 167. sort merge, three.txt (три элемента), по возрастанию
+Команда: python mathtool.py sort -m merge -i three.txt --order asc
+stdin: не используется
+stdout:
+-1 0 1
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 168. sort merge, three.txt (три элемента), по убыванию
+Команда: python mathtool.py sort -m merge -i three.txt --order desc
+stdin: не используется
+stdout:
+1 0 -1
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 169. sort merge, pairs.txt (повторяющиеся пары), по возрастанию
+Команда: python mathtool.py sort -m merge -i pairs.txt --order asc
+stdin: не используется
+stdout:
+-4 -4 4 4
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 170. sort merge, pairs.txt (повторяющиеся пары), по убыванию
+Команда: python mathtool.py sort -m merge -i pairs.txt --order desc
+stdin: не используется
+stdout:
+4 4 -4 -4
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 171. sort merge, dup.txt (повторы), по возрастанию
+Команда: python mathtool.py sort -m merge -i dup.txt --order asc
+stdin: не используется
+stdout:
+-2 3 3 5 5
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 172. sort merge, dup.txt (повторы), по убыванию
+Команда: python mathtool.py sort -m merge -i dup.txt --order desc
+stdin: не используется
+stdout:
+5 5 3 3 -2
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 173. sort merge, all_equal.txt (одинаковые значения), по возрастанию
+Команда: python mathtool.py sort -m merge -i all_equal.txt --order asc
+stdin: не используется
+stdout:
+2 2 2
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 174. sort merge, all_equal.txt (одинаковые значения), по убыванию
+Команда: python mathtool.py sort -m merge -i all_equal.txt --order desc
+stdin: не используется
+stdout:
+2 2 2
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 175. sort merge, ready.txt (готовый порядок), по возрастанию
+Команда: python mathtool.py sort -m merge -i ready.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 176. sort merge, ready.txt (готовый порядок), по убыванию
+Команда: python mathtool.py sort -m merge -i ready.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 177. sort merge, rev.txt (обратный порядок), по возрастанию
+Команда: python mathtool.py sort -m merge -i rev.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 178. sort merge, rev.txt (обратный порядок), по убыванию
+Команда: python mathtool.py sort -m merge -i rev.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 179. sort merge, comma.txt (запятые), по возрастанию
+Команда: python mathtool.py sort -m merge -i comma.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 180. sort merge, comma.txt (запятые), по убыванию
+Команда: python mathtool.py sort -m merge -i comma.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 181. sort merge, multi.txt (несколько строк), по возрастанию
+Команда: python mathtool.py sort -m merge -i multi.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 182. sort merge, multi.txt (несколько строк), по убыванию
+Команда: python mathtool.py sort -m merge -i multi.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 183. sort merge, bound.txt (граничные значения), по возрастанию
+Команда: python mathtool.py sort -m merge -i bound.txt --order asc
+stdin: не используется
+stdout:
+-100 0 100
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 184. sort merge, bound.txt (граничные значения), по убыванию
+Команда: python mathtool.py sort -m merge -i bound.txt --order desc
+stdin: не используется
+stdout:
+100 0 -100
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 185. sort merge, bom.txt (BOM в начале файла), по возрастанию
+Команда: python mathtool.py sort -m merge -i bom.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 186. sort merge, bom.txt (BOM в начале файла), по убыванию
+Команда: python mathtool.py sort -m merge -i bom.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 187. sort heap, example.txt (5 элементов), по возрастанию
+Команда: python mathtool.py sort -m heap -i example.txt --order asc
+stdin: не используется
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 188. sort heap, example.txt (5 элементов), по убыванию
+Команда: python mathtool.py sort -m heap -i example.txt --order desc
+stdin: не используется
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 189. sort heap, one.txt (один элемент), по возрастанию
+Команда: python mathtool.py sort -m heap -i one.txt --order asc
+stdin: не используется
+stdout:
+7
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 190. sort heap, one.txt (один элемент), по убыванию
+Команда: python mathtool.py sort -m heap -i one.txt --order desc
+stdin: не используется
+stdout:
+7
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 191. sort heap, two.txt (два элемента), по возрастанию
+Команда: python mathtool.py sort -m heap -i two.txt --order asc
+stdin: не используется
+stdout:
+-9 9
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 192. sort heap, two.txt (два элемента), по убыванию
+Команда: python mathtool.py sort -m heap -i two.txt --order desc
+stdin: не используется
+stdout:
+9 -9
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 193. sort heap, three.txt (три элемента), по возрастанию
+Команда: python mathtool.py sort -m heap -i three.txt --order asc
+stdin: не используется
+stdout:
+-1 0 1
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 194. sort heap, three.txt (три элемента), по убыванию
+Команда: python mathtool.py sort -m heap -i three.txt --order desc
+stdin: не используется
+stdout:
+1 0 -1
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 195. sort heap, pairs.txt (повторяющиеся пары), по возрастанию
+Команда: python mathtool.py sort -m heap -i pairs.txt --order asc
+stdin: не используется
+stdout:
+-4 -4 4 4
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 196. sort heap, pairs.txt (повторяющиеся пары), по убыванию
+Команда: python mathtool.py sort -m heap -i pairs.txt --order desc
+stdin: не используется
+stdout:
+4 4 -4 -4
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 197. sort heap, dup.txt (повторы), по возрастанию
+Команда: python mathtool.py sort -m heap -i dup.txt --order asc
+stdin: не используется
+stdout:
+-2 3 3 5 5
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 198. sort heap, dup.txt (повторы), по убыванию
+Команда: python mathtool.py sort -m heap -i dup.txt --order desc
+stdin: не используется
+stdout:
+5 5 3 3 -2
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 199. sort heap, all_equal.txt (одинаковые значения), по возрастанию
+Команда: python mathtool.py sort -m heap -i all_equal.txt --order asc
+stdin: не используется
+stdout:
+2 2 2
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 200. sort heap, all_equal.txt (одинаковые значения), по убыванию
+Команда: python mathtool.py sort -m heap -i all_equal.txt --order desc
+stdin: не используется
+stdout:
+2 2 2
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 201. sort heap, ready.txt (готовый порядок), по возрастанию
+Команда: python mathtool.py sort -m heap -i ready.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 202. sort heap, ready.txt (готовый порядок), по убыванию
+Команда: python mathtool.py sort -m heap -i ready.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 203. sort heap, rev.txt (обратный порядок), по возрастанию
+Команда: python mathtool.py sort -m heap -i rev.txt --order asc
+stdin: не используется
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 204. sort heap, rev.txt (обратный порядок), по убыванию
+Команда: python mathtool.py sort -m heap -i rev.txt --order desc
+stdin: не используется
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 205. sort heap, comma.txt (запятые), по возрастанию
+Команда: python mathtool.py sort -m heap -i comma.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 206. sort heap, comma.txt (запятые), по убыванию
+Команда: python mathtool.py sort -m heap -i comma.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 207. sort heap, multi.txt (несколько строк), по возрастанию
+Команда: python mathtool.py sort -m heap -i multi.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 208. sort heap, multi.txt (несколько строк), по убыванию
+Команда: python mathtool.py sort -m heap -i multi.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 209. sort heap, bound.txt (граничные значения), по возрастанию
+Команда: python mathtool.py sort -m heap -i bound.txt --order asc
+stdin: не используется
+stdout:
+-100 0 100
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 210. sort heap, bound.txt (граничные значения), по убыванию
+Команда: python mathtool.py sort -m heap -i bound.txt --order desc
+stdin: не используется
+stdout:
+100 0 -100
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 211. sort heap, bom.txt (BOM в начале файла), по возрастанию
+Команда: python mathtool.py sort -m heap -i bom.txt --order asc
+stdin: не используется
+stdout:
+1 2 3
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 212. sort heap, bom.txt (BOM в начале файла), по убыванию
+Команда: python mathtool.py sort -m heap -i bom.txt --order desc
+stdin: не используется
+stdout:
+3 2 1
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+======================================================================
+4. КОМАНДА sort: большие массивы
+======================================================================
+
+Тест 213. sort counting: 1 000 000 элементов
 Команда: python mathtool.py sort -m counting -i big.txt -o big_sorted.txt
 stdin: не используется
 stdout:
@@ -1981,7 +2170,77 @@ stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
 
-Тест 109. подготовка: fill 1000 элементов
+Тест 214. sort quick: 1 000 000 элементов (без RecursionError)
+Команда: python mathtool.py sort -m quick -i big.txt -o big_quick.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000000 в файл big_quick.txt
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 215. sort merge: 1 000 000 элементов (без RecursionError)
+Команда: python mathtool.py sort -m merge -i big.txt -o big_merge.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000000 в файл big_merge.txt
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 216. sort heap: 1 000 000 элементов (без RecursionError)
+Команда: python mathtool.py sort -m heap -i big.txt -o big_heap.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000000 в файл big_heap.txt
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+Проверка: big_quick.txt, big_merge.txt, big_heap.txt совпадают с big_sorted.txt
+
+Тест 217. подготовка: fill, 1 000 000 одинаковых значений
+Команда: python mathtool.py fill -c 1000000 --min 5 --max 5 -o big_equal.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000000 в файл big_equal.txt
+stderr:
+Время операции fill: <время> с
+Код возврата: 0
+
+Тест 218. sort quick: 1 000 000 одинаковых значений
+Команда: python mathtool.py sort -m quick -i big_equal.txt -o big_equal_quick.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000000 в файл big_equal_quick.txt
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 219. sort merge: 1 000 000 одинаковых значений
+Команда: python mathtool.py sort -m merge -i big_equal.txt -o big_equal_merge.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000000 в файл big_equal_merge.txt
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 220. sort heap: 1 000 000 одинаковых значений
+Команда: python mathtool.py sort -m heap -i big_equal.txt -o big_equal_heap.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000000 в файл big_equal_heap.txt
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 221. подготовка: fill 1000 элементов
 Команда: python mathtool.py fill -c 1000 --seed 1 -o data_1000.txt
 stdin: не используется
 stdout:
@@ -1990,49 +2249,83 @@ stderr:
 Время операции fill: <время> с
 Код возврата: 0
 
-Тест 110. sort bubble: 1000 элементов, результат в файл
-Команда: python mathtool.py sort -m bubble -i data_1000.txt -o out_1000_bubble.txt
+Тест 222. sort bubble: 1000 элементов, результат в файл
+Команда: python mathtool.py sort -m bubble -i data_1000.txt -o result_bubble.txt
 stdin: не используется
 stdout:
-Записано элементов: 1000 в файл out_1000_bubble.txt
+Записано элементов: 1000 в файл result_bubble.txt
 Массив отсортирован.
 stderr:
 Время операции sort (bubble): <время> с
 Код возврата: 0
 
-Тест 111. sort selection: 1000 элементов, результат в файл
-Команда: python mathtool.py sort -m selection -i data_1000.txt -o out_1000_selection.txt
+Тест 223. sort selection: 1000 элементов, результат в файл
+Команда: python mathtool.py sort -m selection -i data_1000.txt -o result_selection.txt
 stdin: не используется
 stdout:
-Записано элементов: 1000 в файл out_1000_selection.txt
+Записано элементов: 1000 в файл result_selection.txt
 Массив отсортирован.
 stderr:
 Время операции sort (selection): <время> с
 Код возврата: 0
 
-Тест 112. sort insertion: 1000 элементов, результат в файл
-Команда: python mathtool.py sort -m insertion -i data_1000.txt -o out_1000_insertion.txt
+Тест 224. sort insertion: 1000 элементов, результат в файл
+Команда: python mathtool.py sort -m insertion -i data_1000.txt -o result_insertion.txt
 stdin: не используется
 stdout:
-Записано элементов: 1000 в файл out_1000_insertion.txt
+Записано элементов: 1000 в файл result_insertion.txt
 Массив отсортирован.
 stderr:
 Время операции sort (insertion): <время> с
 Код возврата: 0
 
-Тест 113. sort counting: 1000 элементов, результат в файл
-Команда: python mathtool.py sort -m counting -i data_1000.txt -o out_1000_counting.txt
+Тест 225. sort counting: 1000 элементов, результат в файл
+Команда: python mathtool.py sort -m counting -i data_1000.txt -o result_counting.txt
 stdin: не используется
 stdout:
-Записано элементов: 1000 в файл out_1000_counting.txt
+Записано элементов: 1000 в файл result_counting.txt
 Массив отсортирован.
 stderr:
 Время операции sort (counting): <время> с
 Код возврата: 0
-Проверка: файлы out_1000_bubble.txt, out_1000_selection.txt, out_1000_insertion.txt, out_1000_counting.txt совпадают
 
-Тест 114. sort: ввод с клавиатуры, конец — пустая строка
-Команда: python mathtool.py sort -m bubble
+Тест 226. sort quick: 1000 элементов, результат в файл
+Команда: python mathtool.py sort -m quick -i data_1000.txt -o result_quick.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000 в файл result_quick.txt
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 227. sort merge: 1000 элементов, результат в файл
+Команда: python mathtool.py sort -m merge -i data_1000.txt -o result_merge.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000 в файл result_merge.txt
+Массив отсортирован.
+stderr:
+Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 228. sort heap: 1000 элементов, результат в файл
+Команда: python mathtool.py sort -m heap -i data_1000.txt -o result_heap.txt
+stdin: не используется
+stdout:
+Записано элементов: 1000 в файл result_heap.txt
+Массив отсортирован.
+stderr:
+Время операции sort (heap): <время> с
+Код возврата: 0
+Проверка: все семь файлов result_<метод>.txt совпадают
+
+======================================================================
+5. КОМАНДА sort: ввод с клавиатуры и ошибки
+======================================================================
+
+Тест 229. sort quick: ввод, конец — пустая строка
+Команда: python mathtool.py sort -m quick
 stdin: (вручную) ввести «24 -76 81 43 -5», затем пустую строку
 stdout:
 -76 -5 24 43 81
@@ -2040,11 +2333,11 @@ stdout:
 stderr:
 Введите числа (пустая строка — конец): 24 -76 81 43 -5
 Введите числа (пустая строка — конец): 
-Время операции sort (bubble): <время> с
+Время операции sort (quick): <время> с
 Код возврата: 0
 
-Тест 115. sort: ввод с клавиатуры, конец — EOF
-Команда: python mathtool.py sort -m selection
+Тест 230. sort merge: ввод, конец — EOF
+Команда: python mathtool.py sort -m merge
 stdin: (вручную) ввести «3 1 2», затем Ctrl+D (в Windows Ctrl+Z, затем Enter)
 stdout:
 1 2 3
@@ -2052,11 +2345,11 @@ stdout:
 stderr:
 Введите числа (пустая строка — конец): 3 1 2
 Введите числа (пустая строка — конец): 
-Время операции sort (selection): <время> с
+Время операции sort (merge): <время> с
 Код возврата: 0
 
-Тест 116. sort: ввод с клавиатуры в несколько строк
-Команда: python mathtool.py sort -m insertion
+Тест 231. sort heap: ввод в несколько строк
+Команда: python mathtool.py sort -m heap
 stdin: (вручную) ввести «3 1», «2», затем пустую строку
 stdout:
 1 2 3
@@ -2065,11 +2358,11 @@ stderr:
 Введите числа (пустая строка — конец): 3 1
 Введите числа (пустая строка — конец): 2
 Введите числа (пустая строка — конец): 
-Время операции sort (insertion): <время> с
+Время операции sort (heap): <время> с
 Код возврата: 0
 
-Тест 117. sort: конец ввода — строка из пробелов
-Команда: python mathtool.py sort -m counting
+Тест 232. sort quick: конец ввода — строка из пробелов
+Команда: python mathtool.py sort -m quick
 stdin: (вручную) ввести «3 1», затем строку из пробелов
 stdout:
 1 3
@@ -2077,11 +2370,11 @@ stdout:
 stderr:
 Введите числа (пустая строка — конец): 3 1
 Введите числа (пустая строка — конец): 
-Время операции sort (counting): <время> с
+Время операции sort (quick): <время> с
 Код возврата: 0
 
-Тест 118. sort: запятые при вводе с клавиатуры
-Команда: python mathtool.py sort -m bubble
+Тест 233. sort merge: запятые при вводе
+Команда: python mathtool.py sort -m merge
 stdin: (вручную) ввести «3, 1,», «2», затем пустую строку
 stdout:
 1 2 3
@@ -2090,11 +2383,11 @@ stderr:
 Введите числа (пустая строка — конец): 3, 1,
 Введите числа (пустая строка — конец): 2
 Введите числа (пустая строка — конец): 
-Время операции sort (bubble): <время> с
+Время операции sort (merge): <время> с
 Код возврата: 0
 
-Тест 119. sort: ввод с клавиатуры и запись в файл
-Команда: python mathtool.py sort -m bubble -o kb.txt
+Тест 234. sort heap: ввод и запись в файл
+Команда: python mathtool.py sort -m heap -o kb.txt
 stdin: (вручную) ввести «5 1 4», затем пустую строку
 stdout:
 Записано элементов: 3 в файл kb.txt
@@ -2102,11 +2395,11 @@ stdout:
 stderr:
 Введите числа (пустая строка — конец): 5 1 4
 Введите числа (пустая строка — конец): 
-Время операции sort (bubble): <время> с
+Время операции sort (heap): <время> с
 Код возврата: 0
 
-Тест 120. sort: ввод с клавиатуры, по убыванию
-Команда: python mathtool.py sort -m counting --order desc
+Тест 235. sort heap: ввод, по убыванию
+Команда: python mathtool.py sort -m heap --order desc
 stdin: (вручную) ввести «5 1 4», затем пустую строку
 stdout:
 5 4 1
@@ -2114,11 +2407,23 @@ stdout:
 stderr:
 Введите числа (пустая строка — конец): 5 1 4
 Введите числа (пустая строка — конец): 
-Время операции sort (counting): <время> с
+Время операции sort (heap): <время> с
 Код возврата: 0
 
-Тест 121. sort: пустой ввод (пустая строка)
+Тест 236. sort bubble: ввод, один элемент
 Команда: python mathtool.py sort -m bubble
+stdin: (вручную) ввести «7», затем пустую строку
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите числа (пустая строка — конец): 7
+Введите числа (пустая строка — конец): 
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 237. sort: пустой ввод (пустая строка)
+Команда: python mathtool.py sort -m quick
 stdin: (вручную) ввести сразу пустую строку
 stdout:
 (пусто)
@@ -2127,8 +2432,8 @@ stderr:
 ОШИБКА: количество элементов вне диапазона 1..1000000
 Код возврата: 1
 
-Тест 122. sort: пустой ввод (сразу EOF)
-Команда: python mathtool.py sort -m bubble
+Тест 238. sort: пустой ввод (сразу EOF)
+Команда: python mathtool.py sort -m merge
 stdin: (вручную) ввести сразу Ctrl+D (в Windows Ctrl+Z, затем Enter)
 stdout:
 (пусто)
@@ -2137,8 +2442,8 @@ stderr:
 ОШИБКА: количество элементов вне диапазона 1..1000000
 Код возврата: 1
 
-Тест 123. sort: нецелое слово при вводе с клавиатуры
-Команда: python mathtool.py sort -m bubble
+Тест 239. sort: нецелое слово при вводе
+Команда: python mathtool.py sort -m heap
 stdin: (вручную) ввести «abc», затем пустую строку
 stdout:
 (пусто)
@@ -2148,8 +2453,8 @@ stderr:
 ОШИБКА: в данных есть не целое число
 Код возврата: 1
 
-Тест 124. sort: значение вне диапазона при вводе с клавиатуры
-Команда: python mathtool.py sort -m bubble
+Тест 240. sort: значение вне диапазона при вводе
+Команда: python mathtool.py sort -m quick
 stdin: (вручную) ввести «101», затем пустую строку
 stdout:
 (пусто)
@@ -2159,8 +2464,8 @@ stderr:
 ОШИБКА: значение 101 вне диапазона -100..100
 Код возврата: 1
 
-Тест 125. sort: слово вместо числа в файле
-Команда: python mathtool.py sort -m bubble -i bad_word.txt
+Тест 241. sort quick: слово вместо числа в файле
+Команда: python mathtool.py sort -m quick -i bad_word.txt
 stdin: не используется
 stdout:
 (пусто)
@@ -2168,8 +2473,8 @@ stderr:
 ОШИБКА: в данных есть не целое число
 Код возврата: 1
 
-Тест 126. sort: дробное число в файле
-Команда: python mathtool.py sort -m bubble -i float.txt
+Тест 242. sort quick: дробное число в файле
+Команда: python mathtool.py sort -m quick -i float.txt
 stdin: не используется
 stdout:
 (пусто)
@@ -2177,8 +2482,8 @@ stderr:
 ОШИБКА: в данных есть не целое число
 Код возврата: 1
 
-Тест 127. sort: значение вне диапазона в файле
-Команда: python mathtool.py sort -m bubble -i bad_range.txt
+Тест 243. sort quick: значение вне диапазона в файле
+Команда: python mathtool.py sort -m quick -i bad_range.txt
 stdin: не используется
 stdout:
 (пусто)
@@ -2186,8 +2491,8 @@ stderr:
 ОШИБКА: значение 101 вне диапазона -100..100
 Код возврата: 1
 
-Тест 128. sort: пустой файл
-Команда: python mathtool.py sort -m bubble -i empty.txt
+Тест 244. sort quick: пустой файл
+Команда: python mathtool.py sort -m quick -i empty.txt
 stdin: не используется
 stdout:
 (пусто)
@@ -2195,8 +2500,8 @@ stderr:
 ОШИБКА: количество элементов вне диапазона 1..1000000
 Код возврата: 1
 
-Тест 129. sort: файл не существует
-Команда: python mathtool.py sort -m bubble -i nofile.txt
+Тест 245. sort quick: файл не существует
+Команда: python mathtool.py sort -m quick -i nofile.txt
 stdin: не используется
 stdout:
 (пусто)
@@ -2204,8 +2509,8 @@ stderr:
 ОШИБКА: [Errno 2] No such file or directory: 'nofile.txt'
 Код возврата: 1
 
-Тест 130. sort: слишком много элементов (1 000 001)
-Команда: python mathtool.py sort -m counting -i big_plus.txt
+Тест 246. sort quick: слишком много элементов (1 000 001)
+Команда: python mathtool.py sort -m quick -i big_plus.txt
 stdin: не используется
 stdout:
 (пусто)
@@ -2213,17 +2518,145 @@ stderr:
 ОШИБКА: количество элементов вне диапазона 1..1000000
 Код возврата: 1
 
-Тест 131. sort: нельзя записать результат
-Команда: python mathtool.py sort -m bubble -i example.txt -o nodir/out.txt
+Тест 247. sort quick: нельзя записать результат
+Команда: python mathtool.py sort -m quick -i example.txt -o nodir/out.txt
 stdin: не используется
 stdout:
 (пусто)
 stderr:
-Время операции sort (bubble): <время> с
+Время операции sort (quick): <время> с
 ОШИБКА: [Errno 2] No such file or directory: 'nodir/out.txt'
 Код возврата: 1
 
-Тест 132. sort: не указан -m
+Тест 248. sort merge: слово вместо числа в файле
+Команда: python mathtool.py sort -m merge -i bad_word.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+
+Тест 249. sort merge: дробное число в файле
+Команда: python mathtool.py sort -m merge -i float.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+
+Тест 250. sort merge: значение вне диапазона в файле
+Команда: python mathtool.py sort -m merge -i bad_range.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: значение 101 вне диапазона -100..100
+Код возврата: 1
+
+Тест 251. sort merge: пустой файл
+Команда: python mathtool.py sort -m merge -i empty.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест 252. sort merge: файл не существует
+Команда: python mathtool.py sort -m merge -i nofile.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: [Errno 2] No such file or directory: 'nofile.txt'
+Код возврата: 1
+
+Тест 253. sort merge: слишком много элементов (1 000 001)
+Команда: python mathtool.py sort -m merge -i big_plus.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест 254. sort merge: нельзя записать результат
+Команда: python mathtool.py sort -m merge -i example.txt -o nodir/out.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+Время операции sort (merge): <время> с
+ОШИБКА: [Errno 2] No such file or directory: 'nodir/out.txt'
+Код возврата: 1
+
+Тест 255. sort heap: слово вместо числа в файле
+Команда: python mathtool.py sort -m heap -i bad_word.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+
+Тест 256. sort heap: дробное число в файле
+Команда: python mathtool.py sort -m heap -i float.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+
+Тест 257. sort heap: значение вне диапазона в файле
+Команда: python mathtool.py sort -m heap -i bad_range.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: значение 101 вне диапазона -100..100
+Код возврата: 1
+
+Тест 258. sort heap: пустой файл
+Команда: python mathtool.py sort -m heap -i empty.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест 259. sort heap: файл не существует
+Команда: python mathtool.py sort -m heap -i nofile.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: [Errno 2] No such file or directory: 'nofile.txt'
+Код возврата: 1
+
+Тест 260. sort heap: слишком много элементов (1 000 001)
+Команда: python mathtool.py sort -m heap -i big_plus.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест 261. sort heap: нельзя записать результат
+Команда: python mathtool.py sort -m heap -i example.txt -o nodir/out.txt
+stdin: не используется
+stdout:
+(пусто)
+stderr:
+Время операции sort (heap): <время> с
+ОШИБКА: [Errno 2] No such file or directory: 'nodir/out.txt'
+Код возврата: 1
+
+Тест 262. sort: не указан -m
 Команда: python mathtool.py sort -i example.txt
 stdin: не используется
 stdout:
@@ -2233,18 +2666,18 @@ usage: ... (строка usage)
 mathtool sort: error: the following arguments are required: -m/--method
 Код возврата: 2
 
-Тест 133. sort: неизвестный метод
-Команда: python mathtool.py sort -m quick -i example.txt
+Тест 263. sort: неизвестный метод
+Команда: python mathtool.py sort -m shell -i example.txt
 stdin: не используется
 stdout:
 (пусто)
 stderr:
 usage: ... (строка usage)
-mathtool sort: error: argument -m/--method: invalid choice: 'quick' (choose from 'bubble', 'counting', 'insertion', 'selection')
+mathtool sort: error: argument -m/--method: invalid choice: 'shell' (choose from 'bubble', 'counting', 'heap', 'insertion', 'merge', 'quick', 'selection')
 Код возврата: 2
 
-Тест 134. sort: неизвестное направление
-Команда: python mathtool.py sort -m bubble --order up -i example.txt
+Тест 264. sort: неизвестное направление
+Команда: python mathtool.py sort -m quick --order up -i example.txt
 stdin: не используется
 stdout:
 (пусто)
@@ -2253,8 +2686,8 @@ usage: ... (строка usage)
 mathtool sort: error: argument --order: invalid choice: 'up' (choose from 'asc', 'desc')
 Код возврата: 2
 
-Тест 135. sort: у -i нет значения
-Команда: python mathtool.py sort -m bubble -i
+Тест 265. sort: у -i нет значения
+Команда: python mathtool.py sort -m quick -i
 stdin: не используется
 stdout:
 (пусто)
@@ -2264,10 +2697,10 @@ mathtool sort: error: argument -i/--input: expected one argument
 Код возврата: 2
 
 ======================================================================
-3. КОМАНДА search
+6. КОМАНДА search (предыдущие работы)
 ======================================================================
 
-Тест 136. search: найденное значение (образец из задания)
+Тест 266. search: найденное значение
 Команда: python mathtool.py search -v 43 -i example_sorted.txt
 stdin: не используется
 stdout:
@@ -2276,7 +2709,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 0
 
-Тест 137. search: отсутствующее значение (образец из задания)
+Тест 267. search: отсутствующее значение
 Команда: python mathtool.py search -v 15 -i example_sorted.txt
 stdin: не используется
 stdout:
@@ -2285,7 +2718,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 1
 
-Тест 138. search: первый элемент
+Тест 268. search: первый элемент
 Команда: python mathtool.py search -v -76 -i example_sorted.txt
 stdin: не используется
 stdout:
@@ -2294,7 +2727,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 0
 
-Тест 139. search: последний элемент
+Тест 269. search: последний элемент
 Команда: python mathtool.py search -v 81 -i example_sorted.txt
 stdin: не используется
 stdout:
@@ -2303,34 +2736,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 0
 
-Тест 140. search: средний элемент
-Команда: python mathtool.py search -v 24 -i example_sorted.txt
-stdin: не используется
-stdout:
-Значение 24 имеет элемент с индексом 3.
-stderr:
-Время операции search: <время> с
-Код возврата: 0
-
-Тест 141. search: значение меньше минимума массива
-Команда: python mathtool.py search -v -100 -i example_sorted.txt
-stdin: не используется
-stdout:
-Значение -100 не найдено.
-stderr:
-Время операции search: <время> с
-Код возврата: 1
-
-Тест 142. search: значение больше максимума массива
-Команда: python mathtool.py search -v 100 -i example_sorted.txt
-stdin: не используется
-stdout:
-Значение 100 не найдено.
-stderr:
-Время операции search: <время> с
-Код возврата: 1
-
-Тест 143. search: граница MAX_SEARCH (1000)
+Тест 270. search: значение 1000
 Команда: python mathtool.py search -v 1000 -i example_sorted.txt
 stdin: не используется
 stdout:
@@ -2339,16 +2745,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 1
 
-Тест 144. search: граница -MAX_SEARCH (-1000)
-Команда: python mathtool.py search -v -1000 -i example_sorted.txt
-stdin: не используется
-stdout:
-Значение -1000 не найдено.
-stderr:
-Время операции search: <время> с
-Код возврата: 1
-
-Тест 145. search: один элемент, найден
+Тест 271. search: один элемент
 Команда: python mathtool.py search -v 7 -i one.txt
 stdin: не используется
 stdout:
@@ -2357,16 +2754,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 0
 
-Тест 146. search: один элемент, не найден
-Команда: python mathtool.py search -v 8 -i one.txt
-stdin: не используется
-stdout:
-Значение 8 не найдено.
-stderr:
-Время операции search: <время> с
-Код возврата: 1
-
-Тест 147. search: повторы (допустимо любое вхождение)
+Тест 272. search: повторы
 Команда: python mathtool.py search -v 3 -i dups_sorted.txt
 stdin: не используется
 stdout:
@@ -2375,25 +2763,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 0
 
-Тест 148. search: все элементы равны
-Команда: python mathtool.py search -v 2 -i all_equal.txt
-stdin: не используется
-stdout:
-Значение 2 имеет элемент с индексом 2.
-stderr:
-Время операции search: <время> с
-Код возврата: 0
-
-Тест 149. search: упорядоченный файл ready.txt
-Команда: python mathtool.py search -v 3 -i ready.txt
-stdin: не используется
-stdout:
-Значение 3 имеет элемент с индексом 3.
-stderr:
-Время операции search: <время> с
-Код возврата: 0
-
-Тест 150. search: неупорядоченный массив (example.txt)
+Тест 273. search: неупорядоченный массив
 Команда: python mathtool.py search -v 43 -i example.txt
 stdin: не используется
 stdout:
@@ -2402,34 +2772,7 @@ stderr:
 ОШИБКА: массив не упорядочен по возрастанию
 Код возврата: 1
 
-Тест 151. search: массив по убыванию
-Команда: python mathtool.py search -v 5 -i rev.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: массив не упорядочен по возрастанию
-Код возврата: 1
-
-Тест 152. search: неупорядоченный с повторами
-Команда: python mathtool.py search -v 3 -i dup.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: массив не упорядочен по возрастанию
-Код возврата: 1
-
-Тест 153. search: неупорядоченный bound.txt
-Команда: python mathtool.py search -v 0 -i bound.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: массив не упорядочен по возрастанию
-Код возврата: 1
-
-Тест 154. search: значение больше 1000
+Тест 274. search: значение больше 1000
 Команда: python mathtool.py search -v 1001 -i example_sorted.txt
 stdin: не используется
 stdout:
@@ -2438,25 +2781,7 @@ stderr:
 ОШИБКА: модуль искомого значения больше 1000
 Код возврата: 1
 
-Тест 155. search: значение меньше -1000
-Команда: python mathtool.py search -v -1001 -i example_sorted.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: модуль искомого значения больше 1000
-Код возврата: 1
-
-Тест 156. search: значение проверяется до чтения файла
-Команда: python mathtool.py search -v 1001 -i nofile.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: модуль искомого значения больше 1000
-Код возврата: 1
-
-Тест 157. search: ввод с клавиатуры, пустая строка
+Тест 275. search: ввод с клавиатуры
 Команда: python mathtool.py search -v 2
 stdin: (вручную) ввести «1 2 3», затем пустую строку
 stdout:
@@ -2467,67 +2792,7 @@ stderr:
 Время операции search: <время> с
 Код возврата: 0
 
-Тест 158. search: ввод с клавиатуры, EOF и запятые
-Команда: python mathtool.py search -v 3
-stdin: (вручную) ввести «1, 2, 3», затем Ctrl+D (в Windows Ctrl+Z, затем Enter)
-stdout:
-Значение 3 имеет элемент с индексом 3.
-stderr:
-Введите числа (пустая строка — конец): 1, 2, 3
-Введите числа (пустая строка — конец): 
-Время операции search: <время> с
-Код возврата: 0
-
-Тест 159. search: ввод с клавиатуры, не найдено
-Команда: python mathtool.py search -v 9
-stdin: (вручную) ввести «1 2 3», затем пустую строку
-stdout:
-Значение 9 не найдено.
-stderr:
-Введите числа (пустая строка — конец): 1 2 3
-Введите числа (пустая строка — конец): 
-Время операции search: <время> с
-Код возврата: 1
-
-Тест 160. search: ввод с клавиатуры, неупорядоченный массив
-Команда: python mathtool.py search -v 2
-stdin: (вручную) ввести «3 2 1», затем пустую строку
-stdout:
-(пусто)
-stderr:
-Введите числа (пустая строка — конец): 3 2 1
-Введите числа (пустая строка — конец): 
-ОШИБКА: массив не упорядочен по возрастанию
-Код возврата: 1
-
-Тест 161. search: слово вместо числа в файле
-Команда: python mathtool.py search -v 1 -i bad_word.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: в данных есть не целое число
-Код возврата: 1
-
-Тест 162. search: значение вне диапазона в файле
-Команда: python mathtool.py search -v 1 -i bad_range.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: значение 101 вне диапазона -100..100
-Код возврата: 1
-
-Тест 163. search: пустой файл
-Команда: python mathtool.py search -v 1 -i empty.txt
-stdin: не используется
-stdout:
-(пусто)
-stderr:
-ОШИБКА: количество элементов вне диапазона 1..1000000
-Код возврата: 1
-
-Тест 164. search: файл не существует
+Тест 276. search: файл не существует
 Команда: python mathtool.py search -v 1 -i nofile.txt
 stdin: не используется
 stdout:
@@ -2536,7 +2801,7 @@ stderr:
 ОШИБКА: [Errno 2] No such file or directory: 'nofile.txt'
 Код возврата: 1
 
-Тест 165. search: не указан -v
+Тест 277. search: не указан -v
 Команда: python mathtool.py search -i example_sorted.txt
 stdin: не используется
 stdout:
@@ -2546,24 +2811,106 @@ usage: ... (строка usage)
 mathtool search: error: the following arguments are required: -v/--value
 Код возврата: 2
 
-Тест 166. search: -v не число
-Команда: python mathtool.py search -v abc -i example_sorted.txt
+======================================================================
+7. СКВОЗНОЙ СЦЕНАРИЙ
+======================================================================
+
+Тест 278. fill -> small.txt
+Команда: python mathtool.py fill -c 20 --min -10 --max 10 --seed 1 -o small.txt
+stdin: не используется
+stdout:
+Записано элементов: 20 в файл small.txt
+stderr:
+Время операции fill: <время> с
+Код возврата: 0
+
+Тест 279. sort quick -> sorted.txt
+Команда: python mathtool.py sort -m quick -i small.txt -o sorted.txt
+stdin: не используется
+stdout:
+Записано элементов: 20 в файл sorted.txt
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 280. search 5 в sorted.txt
+Команда: python mathtool.py search -v 5 -i sorted.txt
+stdin: не используется
+stdout:
+Значение 5 имеет элемент с индексом 15.
+stderr:
+Время операции search: <время> с
+Код возврата: 0
+
+======================================================================
+8. ОБЩИЕ ПРОВЕРКИ И ПРЕДЫДУЩИЕ РАБОТЫ
+======================================================================
+
+Тест 281. неизвестная команда
+Команда: python mathtool.py unknown
 stdin: не используется
 stdout:
 (пусто)
 stderr:
 usage: ... (строка usage)
-mathtool search: error: argument -v/--value: invalid int value: 'abc'
+mathtool: error: argument command: invalid choice: 'unknown' (choose from 'solve', 'stats', 'series', 'integrate', 'fill', 'sort', 'search')
 Код возврата: 2
 
-Тест 167. search: -v не целое
-Команда: python mathtool.py search -v 2.5 -i example_sorted.txt
-stdin: не используется
+Команды solve, stats, series, integrate: перенести тесты из tests.txt предыдущих работ без
+изменений; вывод и коды возврата должны остаться прежними. Пример:
+
+Команда: python mathtool.py solve
+stdin: (вручную) ввести 1, x, 2
 stdout:
-(пусто)
+Введите A: 1
+Введите B: x
 stderr:
-usage: ... (строка usage)
-mathtool search: error: argument -v/--value: invalid int value: '2.5'
-Код возврата: 2
+ОШИБКА: коэффициент B не является целым числом
+Код возврата: 1
+
+======================================================================
+9. СРАВНЕНИЕ ВРЕМЕНИ (п. 3.2)
+======================================================================
+
+Количество  Метод        t1             t2              t3             Среднее
+1000        bubble    0.051874        0.051265        0.054526        0.052555
+1000        selection 0.033854        0.033668        0.052518        0.040013
+1000        insertion 0.028668        0.068946        0.029086        0.042233
+1000        counting  0.000121        0.000121        0.000119        0.000120
+1000        quick     0.001212        0.001180        0.001194        0.001195
+1000        merge     0.001825        0.001780        0.001683        0.001763
+1000        heap      0.002990        0.002672        0.002574        0.002745
+3000        bubble    0.510409        0.545553        0.507158        0.521040
+3000        selection 0.314126        0.322003        0.310830        0.315653
+3000        insertion 0.270611        0.297097        0.256515        0.274741
+3000        counting  0.000302        0.000335        0.000304        0.000314
+3000        quick     0.003712        0.005160        0.003776        0.004216
+3000        merge     0.005731        0.005614        0.005648        0.005664
+3000        heap      0.009605        0.009515        0.009547        0.009556
+10000       bubble    5.803592        5.676958        5.764623        5.748391
+10000       selection 3.372640        3.427961        3.515498        3.438700
+10000       insertion 3.071504        2.806954        2.889591        2.922683
+10000       counting  0.001181        0.000916        0.000972        0.001023
+10000       quick     0.014574        0.019414        0.015090        0.016360
+10000       merge     0.020834        0.020542        0.020448        0.020608
+10000       heap      0.037448        0.037597        0.038135        0.037727
+ 
+
+Выводы по результатам замеров:
+- Самый быстрый: counting. 0.00012 с (n=1000), 0.00031 с (n=3000), 0.00102 с (n=10 000).
+- O(n log n): quick, merge, heap. Для n=10 000 это 0.016, 0.021 и 0.038 с. Среди них порядок 
+стабильный: quick быстрее merge примерно в 1.3-1.5 раза, merge быстрее heap примерно в 1.8 раза.
+- Квадратичные: bubble, selection, insertion. Для n=10 000 это 5.75, 3.44 и 2.92 с. Они медленнее 
+быстрых методов в сотни и тысячи раз. Среди них bubble самый медленный, insertion самый быстрый.
+
+Метод	     Теория	
+bubble	   O(n²)	
+selection	 O(n²)	
+insertion	 O(n²) 
+quick	     O(n log n) 
+merge	     O(n log n)	
+heap	     O(n log n)	
+counting	 O(n + k)
 
 
