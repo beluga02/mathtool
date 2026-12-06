@@ -54,15 +54,12 @@ def check_search_value(value):
 
 
 def fill(count, low=MIN_VALUE, high=MAX_VALUE, seed=None):
-    """Создать список из count случайных целых из [low; high].
-
-    seed — начальное значение генератора (None — не задано).
-    """
-    generator = random.Random(seed)
-    values = []
+    """Возвращает список из count случайных целых в диапазоне low..high."""
+    random.seed(seed)
+    result = []
     for _ in range(count):
-        values.append(generator.randint(low, high))
-    return values
+        result.append(random.randint(low, high))
+    return result
 
 
 def binary_search(values, target):
@@ -81,6 +78,14 @@ def binary_search(values, target):
         else:
             right = middle - 1
     return None
+
+
+def shuffle(values, seed=None):
+    """Перемешивает список на месте (алгоритм Фишера — Йетса); возвращает None."""
+    rng = random.Random(seed)                     # один генератор на вызов
+    for i in range(len(values) - 1, 0, -1):
+        j = rng.randint(0, i)                     # из ещё не закреплённой части 0..i
+        values[i], values[j] = values[j], values[i]
 
 
 def is_ascending(values):

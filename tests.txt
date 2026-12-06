@@ -2912,5 +2912,698 @@ quick	     O(n log n)
 merge	     O(n log n)	
 heap	     O(n log n)	
 counting	 O(n + k)
+---------------------------------------------------------------------------------------------------------------------------------------------
+SELECT AND SHUFFLE
+
+Команда: python mathtool.py select -k 4 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 35
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+Проверка: selection.txt после запуска не изменился (12 71 35 80 61 50 87 11 20)
+-----
+Команда: python mathtool.py select -k 4 -i selection.txt
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 35
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+Проверка: результат не зависит от seed
+-----
+Команда: python mathtool.py select -k 1 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 11
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 12
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 3 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 20
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 4 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 35
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 5 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 50
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 6 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 61
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 7 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 71
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 8 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 80
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 9 -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 87
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i dup4.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 2
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 1 -i dup4.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 2
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 4 -i dup4.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 9
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 1 -i one.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 7
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i two.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 9
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i all_equal.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 2
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 1 -i neg.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: -10
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i neg.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: -10
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 4 -i neg.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: -1
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 3 -i ready.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 3
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 3 -i rev.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 3
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 3 -i dup.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 3
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i comma.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 2
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i multi.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 2
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 2 -i bound.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 0
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 1 -i bom.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 1
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 1 -i equal3000.txt --seed 1
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 5
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 4
+stdin: (вручную) ввести «12 71 35 80 61 50 87 11 20», затем пустую строку
+stdout:
+Значение порядковой статистики: 35
+stderr:
+Введите числа (пустая строка — конец): 12 71 35 80 61 50 87 11 20
+Введите числа (пустая строка — конец): 
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 1
+stdin: (вручную) ввести «5 2», «2 9», затем Ctrl+D (в Windows Ctrl+Z, затем Enter)
+stdout:
+Значение порядковой статистики: 2
+stderr:
+Введите числа (пустая строка — конец): 5 2
+Введите числа (пустая строка — конец): 2 9
+Введите числа (пустая строка — конец): 
+Время операции select: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 1
+stdin: (вручную) ввести сразу пустую строку
+stdout: <пусто>
+stderr:
+Введите числа (пустая строка — конец): 
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 1
+stdin: (вручную) ввести «abc», затем пустую строку
+stdout: <пусто>
+stderr:
+Введите числа (пустая строка — конец): abc
+Введите числа (пустая строка — конец): 
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 0 -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: номер статистики вне диапазона 1..9
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 10 -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: номер статистики вне диапазона 1..9
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k -1 -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: номер статистики вне диапазона 1..9
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 2 -i one.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: номер статистики вне диапазона 1..1
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 1 -i empty.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 1 -i bad_word.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 1 -i float.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 1 -i bad_range.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: значение 101 вне диапазона -100..100
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 1 -i nofile.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: [Errno 2] No such file or directory: 'nofile.txt'
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k 1 -i big_plus.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+-----
+Команда: python mathtool.py select -k abc -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+mathtool select: error: argument -k/--rank: invalid int value: 'abc'
+Код возврата: 2
+-----
+Команда: python mathtool.py select -k 1.5 -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+mathtool select: error: argument -k/--rank: invalid int value: '1.5'
+Код возврата: 2
+-----
+Команда: python mathtool.py select -i selection.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+mathtool select: error: the following arguments are required: -k/--rank
+Код возврата: 2
+-----
+Команда: python mathtool.py select -k 1 -i selection.txt --seed x
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+mathtool select: error: argument --seed: invalid int value: 'x'
+Код возврата: 2
+-----
+Команда: python mathtool.py select -k 1 -i
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool select [-h] -k RANK [-i INPUT] [--seed SEED]
+mathtool select: error: argument -i/--input: expected one argument
+Код возврата: 2
+-----
+Команда: python mathtool.py select -k 1 -i selection.txt --rnk 2
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle}
+                ...
+mathtool: error: unrecognized arguments: --rnk 2
+Код возврата: 2
+-----
+Команда: python mathtool.py select -k 1 -i selection.txt -o x.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle}
+                ...
+mathtool: error: unrecognized arguments: -o x.txt
+Код возврата: 2
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 9 в файл shuffled.txt
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+Проверка: shuffled.txt содержит те же 9 чисел (состав совпадает)
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled2.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 9 в файл shuffled2.txt
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+Проверка: содержимое shuffled.txt и shuffled2.txt совпадает
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed 1
+stdin: <пусто>
+stdout:
+50 87 11 61 80 12 20 71 35
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed 2
+stdin: <пусто>
+stdout:
+80 87 61 50 11 35 20 71 12
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i one.txt --seed 1
+stdin: <пусто>
+stdout:
+7
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i two.txt --seed 1
+stdin: <пусто>
+stdout:
+-9 9
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i all_equal.txt --seed 1
+stdin: <пусто>
+stdout:
+2 2 2
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i dup.txt --seed 1
+stdin: <пусто>
+stdout:
+5 -2 3 5 3
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i dup4.txt --seed 1
+stdin: <пусто>
+stdout:
+9 5 2 2
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i comma.txt --seed 1
+stdin: <пусто>
+stdout:
+1 2 3
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i multi.txt --seed 1
+stdin: <пусто>
+stdout:
+1 2 3
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i bom.txt --seed 1
+stdin: <пусто>
+stdout:
+1 2 3
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle -i bound.txt --seed 1
+stdin: <пусто>
+stdout:
+-100 0 100
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle --seed 1
+stdin: (вручную) ввести «12 71 35 80 61 50 87 11 20», затем пустую строку
+stdout:
+50 87 11 61 80 12 20 71 35
+Массив перемешан.
+stderr:
+Введите числа (пустая строка — конец): 12 71 35 80 61 50 87 11 20
+Введите числа (пустая строка — конец): 
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle --seed 1 -o kb_shuffled.txt
+stdin: (вручную) ввести «1 2», «3», затем Ctrl+D (в Windows Ctrl+Z, затем Enter)
+stdout:
+Записано элементов: 3 в файл kb_shuffled.txt
+Массив перемешан.
+stderr:
+Введите числа (пустая строка — конец): 1 2
+Введите числа (пустая строка — конец): 3
+Введите числа (пустая строка — конец): 
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py shuffle --seed 1
+stdin: (вручную) ввести сразу пустую строку
+stdout: <пусто>
+stderr:
+Введите числа (пустая строка — конец): 
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle --seed 1
+stdin: (вручную) ввести «abc», затем пустую строку
+stdout: <пусто>
+stderr:
+Введите числа (пустая строка — конец): abc
+Введите числа (пустая строка — конец): 
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i empty.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i bad_word.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i float.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: в данных есть не целое число
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i bad_range.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: значение 101 вне диапазона -100..100
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i nofile.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: [Errno 2] No such file or directory: 'nofile.txt'
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i big_plus.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed 1 -o nodir/out.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+Время операции shuffle: <время> с
+ОШИБКА: [Errno 2] No such file or directory: 'nodir/out.txt'
+Код возврата: 1
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed abc
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool shuffle [-h] [-i INPUT] [--seed SEED] [-o OUTPUT]
+mathtool shuffle: error: argument --seed: invalid int value: 'abc'
+Код возврата: 2
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed 1.5
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool shuffle [-h] [-i INPUT] [--seed SEED] [-o OUTPUT]
+mathtool shuffle: error: argument --seed: invalid int value: '1.5'
+Код возврата: 2
+-----
+Команда: python mathtool.py shuffle -i
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool shuffle [-h] [-i INPUT] [--seed SEED] [-o OUTPUT]
+mathtool shuffle: error: argument -i/--input: expected one argument
+Код возврата: 2
+-----
+Команда: python mathtool.py shuffle -i selection.txt -k 1
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle}
+                ...
+mathtool: error: unrecognized arguments: -k 1
+Код возврата: 2
+-----
+Команда: python mathtool.py shuffle -i selection.txt --se 1
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h]
+                {solve,stats,series,integrate,fill,sort,search,select,shuffle}
+                ...
+mathtool: error: unrecognized arguments: --se 1
+Код возврата: 2
+-----
+Команда: python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 9 в файл shuffled.txt
+Массив перемешан.
+stderr:
+Время операции shuffle: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py search -v 35 -i shuffled.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: массив не упорядочен по возрастанию
+Код возврата: 1
+Проверка: после shuffle массив не упорядочен — search отказывает
+-----
+Команда: python mathtool.py sort -m quick -i shuffled.txt -o shuffled_sorted.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 9 в файл shuffled_sorted.txt
+Массив отсортирован.
+stderr:
+Время операции sort (quick): <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py search -v 35 -i shuffled_sorted.txt
+stdin: <пусто>
+stdout:
+Значение 35 имеет элемент с индексом 4.
+stderr:
+Время операции search: <время> с
+Код возврата: 0
+-----
+Команда: python mathtool.py select -k 4 -i shuffled_sorted.txt
+stdin: <пусто>
+stdout:
+Значение порядковой статистики: 35
+stderr:
+Время операции select: <время> с
+Код возврата: 0
+Проверка: k = 4 даёт то же значение, что нашёл search: 35
+-----
 
 

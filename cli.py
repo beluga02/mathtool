@@ -149,6 +149,44 @@ def build_parser():
         help="файл с массивом (по умолчанию ввод с клавиатуры)",
     )
 
+# --- select: порядковая статистика ---
+    select = commands.add_parser(
+        "select", allow_abbrev=False,
+        help="найти порядковую статистику",
+        description="Значение, которое стояло бы на месте k после сортировки "
+                    "по возрастанию (с учётом повторов).",
+    )
+    select.add_argument(
+        "-k", "--rank", type=int, required=True,
+        help="номер статистики (целое от 1 до длины массива)",
+    )
+    select.add_argument(
+        "-i", "--input",
+        help="файл с массивом (по умолчанию ввод с клавиатуры)",
+    )
+    select.add_argument(
+        "--seed", type=int,
+        help="начальное значение генератора (целое; по умолчанию не задано)",
+    )
+ 
+    # --- shuffle: перемешивание массива ---
+    shuffle = commands.add_parser(
+        "shuffle", allow_abbrev=False,
+        help="перемешать массив",
+        description="Случайное перемешивание массива целых чисел.",
+    )
+    shuffle.add_argument(
+        "-i", "--input",
+        help="файл с массивом (по умолчанию ввод с клавиатуры)",
+    )
+    shuffle.add_argument(
+        "--seed", type=int,
+        help="начальное значение генератора (целое; по умолчанию не задано)",
+    )
+    shuffle.add_argument(
+        "-o", "--output",
+        help="файл для результата (по умолчанию вывод на экран)",
+    )
 
     return parser
 

@@ -6,7 +6,8 @@ import time
 import cli
 from calc import arrays, equation, integration, series, sorting, stats
 from calc.arrays import (MAX_SEARCH, check_bounds, check_count, check_values,
-                         fill, is_ascending, binary_search)
+                         fill, is_ascending, binary_search, shuffle)
+from calc.selection import statistic
 
 NOT_EXISTS = "НЕ СУЩЕСТВУЕТ"
 
@@ -269,6 +270,29 @@ def handle_search(args):
     return 0
 
 
+def handle_select(args):
+    """select: порядковая статистика; файл не изменяется."""
+    try:
+        array = read_array(args.input)
+        value = measure("select", statistic, [array, args.rank, args.seed])
+    except (ValueError, OSError) as e:
+        return error(e)
+    print(f"Значение порядковой статистики: {value}")
+    return 0
+ 
+ 
+def handle_shuffle(args):
+    """shuffle: перемешивание массива."""
+    try:
+        array = read_array(args.input)
+        measure("shuffle", shuffle, [array, args.seed])
+        output_array(array, args.output)
+    except (ValueError, OSError) as e:
+        return error(e)
+    print("Массив перемешан.")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
@@ -277,7 +301,10 @@ HANDLERS = {
     "fill": handle_fill,
     "sort": handle_sort,
     "search": handle_search,
+    "select": handle_select,
+    "shuffle": handle_shuffle
 }
+
 
 
 def main(argv):
